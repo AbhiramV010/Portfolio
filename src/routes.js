@@ -3,7 +3,7 @@ import { PROJECTS } from "./data/projects";
 export const SITE_URL = "https://abhiramv.runs-on.dev";
 
 const ABOUT_BLURB =
-  "High school student and aspiring electrical engineer. Builds custom circuit boards, writes low-level code, and designs software to solve real-world problems.";
+  "High school student, junior developer, and aspiring electrical engineer bridging hardware and software through microcontrollers, embedded systems, and edge AI.";
 
 export const pathFor = (view, slug) => {
   if (view === "projects") return "/projects";

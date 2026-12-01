@@ -10,7 +10,7 @@ const education = [
     degree: "High School Diploma",
     date: "Sep 2024 - Jun 2028",
     location: "Brampton, ON",
-    honor: "Grade 9 Honour Roll · ICT SHSM",
+    honor: "Grade 9 Honour Roll · ICT SHSM · Computer Club · Debate · Model UN",
   },
   {
     school: "Williams Parkway Sr. PS",
@@ -22,17 +22,21 @@ const education = [
 ];
 
 const skillGroups = [
-  { category: "Languages", items: ["Python 3", "C/C++", "Java", "HTML/CSS", "SQL", "Node.js"] },
-  { category: "Frameworks & ML", items: ["React", "Next.js", "Tailwind CSS", "PostgreSQL", "TensorFlow", "Computer Vision"] },
+  { category: "Languages", items: ["Python 3", "C/C++", "Java", "JavaScript", "HTML/CSS", "SQL", "Node.js"] },
+  { category: "Frameworks & ML", items: ["React", "Next.js", "Tailwind CSS", "PostgreSQL", "TensorFlow", "PyTorch", "Computer Vision"] },
   { category: "Hardware & Design", items: ["Arduino", "ESP32", "Raspberry Pi Pico", "KiCad 10.0"] },
 ];
 
 const timeline = [
+  { date: "Nov 2026 - Present", event: "Campion Investment Club — Chapter Executive", subtitle: null, detail: null, highlight: true },
+  { date: "Nov 2026 - Present", event: "STEAM IC — Computer Science Coordinator", subtitle: null, detail: null, highlight: true },
+  { date: "Oct 2026 - Present", event: "VEX Robotics — Chapter Leader", subtitle: "Leading Campion Robotics, competing at Skills Ontario 2027 in the VEX V5 track.", detail: null, highlight: true },
+  { date: "Oct 2026 - Present", event: "Campion AI/Web Dev Club — Teaching Coordinator", subtitle: null, detail: null, highlight: true },
   { date: "Jul 2026 - Sep 2026", event: "Railway Academy — Summer Engineering Intern", subtitle: "Built railway asset classification for edge deployment, testing six computer vision architectures on resource-constrained hardware.", detail: "Weighed accuracy, speed and model size so the model could run offline in the field, detecting trains, track, signals, platforms, overhead wire and crossing gates.", highlight: false },
   { date: "Jan 2026 - Sep 2026", event: "Toastmasters International — General Member", subtitle: "Took part in weekly speaking activities at the Brampton Gavel Club, from prepared speeches to impromptu \"Table Topics\".", detail: null, highlight: false },
   { date: "Sep 2025 - Jun 2026", event: "STEAM IC — Chapter Executive", subtitle: "Taught and oversaw students competing in the Computer Science event at STEAM ICAC.", detail: "Competed at STEAM ICAC 2026 with Iris-Lite, my team's solution to the storage and power consumption of security cameras.", highlight: false },
   { date: "Jul 2025 - Jan 2026", event: "Brampton FBLC, JEC & TA — Director of Systems", subtitle: "Developed the organization's landing page and member portal using React and PostgreSQL.", detail: "Started as Systems Executive and became Director of Systems in Sep 2025. Worked with the team on architecture, data models, requirements and the project's work breakdown structure.", highlight: false },
-  { date: "Jul 2025 - Aug 2025", event: "Brampton FBLC — Junior Executive", subtitle: "Created recap videos and Instagram posts for the Founder's Feed news series.", detail: null, highlight: false },
+  { date: "May 2025 - Aug 2025", event: "Brampton FBLC — Junior Executive", subtitle: "Created recap videos and Instagram posts for the Founder's Feed news series.", detail: "Joined as a General Member in May 2025 and became Junior Executive in Jul 2025.", highlight: false },
   { date: "Jun 2024 - Apr 2025", event: "Guruvayurappan Temple of Brampton — Temple Volunteer", subtitle: "Developed a volunteer-management app to track volunteer commitments.", detail: "Also helped with a variety of tasks at the temple, including cleaning utensils and packing food.", highlight: false },
   { date: "Jan 2024 - Jul 2025", event: "Brampton Library — Student Volunteer", subtitle: "Aided with the coordination, setup, and take-down of library programs.", detail: null, highlight: false },
 ];
@@ -98,7 +102,7 @@ function TimelineRow({ item, id, open, onToggle }) {
           <span className={`tag${item.highlight ? " tag--live" : ""}`}>{item.date}</span>
         </div>
 
-        <p className="tl-sub">{item.subtitle}</p>
+        {item.subtitle && <p className="tl-sub">{item.subtitle}</p>}
 
         {item.detail && (
           <>
@@ -147,9 +151,11 @@ export default function About({ onBack }) {
 
         <section className="panel about-intro">
           <p>
-            I am a high school student at St. Edmund Campion CSS and an aspiring
-            electrical engineer. I build custom circuit boards, write low-level
-            code, and design software solutions to solve real-world problems.
+            I am a high school student at St. Edmund Campion CSS, a junior
+            developer, and an aspiring electrical engineer bridging the gap
+            between hardware and software. I work with microcontrollers,
+            embedded systems, and edge AI, with a focus on sustainability and
+            system efficiency. Always open to collaborate.
           </p>
         </section>
 
