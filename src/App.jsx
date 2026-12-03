@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Home from "./pages/Home";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
@@ -31,13 +31,20 @@ export default function App() {
   const pendingProjectSlug = useRef(initial.slug);
   const mainRef = useRef(null);
   const focusedKey = useRef(`${initial.view}:${initial.slug}`);
+  const shown = useRef(initial);
+  const listScroll = useRef(0);
+
+  // Call before swapping views: remembers how far down the projects list was.
+  const leave = () => {
+    if (shown.current.view === "projects") listScroll.current = window.scrollY;
+  };
 
   const show = (view, slug) => {
+    leave();
     setDisplayView(view);
     setSelectedProjectSlug(slug);
     setArrival({ id: Date.now(), label: arrivalLabel(view, slug) });
     window.history.pushState(null, "", pathFor(view, slug));
-    window.scrollTo(0, 0);
   };
 
   const navigate = (target, projectSlug = null) => {
@@ -59,11 +66,11 @@ export default function App() {
   useEffect(() => {
     if (!transitioning) return;
     const swap = setTimeout(() => {
+      leave();
       setDisplayView(pendingView.current);
       setSelectedProjectSlug(pendingProjectSlug.current);
       setArrival({ id: Date.now(), label: arrivalLabel(pendingView.current, pendingProjectSlug.current) });
       window.history.pushState(null, "", pathFor(pendingView.current, pendingProjectSlug.current));
-      window.scrollTo(0, 0);
     }, SWAP_MS);
     const end = setTimeout(() => setTransitioning(false), END_MS);
     return () => {
@@ -81,14 +88,23 @@ export default function App() {
   useEffect(() => {
     const onPop = () => {
       const { view, slug } = parsePath(window.location.pathname);
+      leave();
       setDisplayView(view);
       setSelectedProjectSlug(slug);
       setArrival({ id: Date.now(), label: arrivalLabel(view, slug) });
-      window.scrollTo(0, 0);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+  // New page starts at the top, except back on the projects list from a project: that
+  // returns to where the list was left. Runs after render so the list is tall enough.
+  useLayoutEffect(() => {
+    const from = shown.current;
+    if (from.view === displayView && from.slug === selectedProjectSlug) return;
+    shown.current = { view: displayView, slug: selectedProjectSlug };
+    window.scrollTo(0, from.view === "project" && displayView === "projects" ? listScroll.current : 0);
+  }, [displayView, selectedProjectSlug]);
 
   useEffect(() => {
     document.title = metaFor(displayView, selectedProjectSlug).title;
