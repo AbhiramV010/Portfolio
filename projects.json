@@ -1,5 +1,20 @@
 [
   {
+    "name": "Ball and Beam Balancer",
+    "flapLength": 22,
+    "desc": "A tilting beam built to roll a ball to a target spot and hold it there. An HC-SR04 ultrasonic sensor measures the ball's position, an Arduino UNO Q runs a PID loop every 40 ms, and an SG90 servo tilts the beam. If the ball gets stuck off target, the code adds tilt, up to 15 degrees, until it moves. The servo library jittered on the UNO Q, so the sketch times the servo pulses itself. I first built it with a stepper motor, then rebuilt it with a servo.",
+    "event": "2026",
+    "year": 2026,
+    "started": "2026-12",
+    "stack": [
+      "C++",
+      "Arduino UNO Q",
+      "PID",
+      "HC-SR04",
+      "SG90 Servo"
+    ]
+  },
+  {
     "name": "T_Minus_6",
     "flapLength": 9,
     "desc": "A lunar mobile-base game with a real rover, a handheld HUD and a laser asteroid tower, driven by real NASA data. Students run an outpost by balancing four meters (power, oxygen, food and shield) while radiation storms, heat and cold spells and asteroid strikes arrive on schedules built from DONKI, LRO Diviner and NASA Meteoroid Environment Office archives. The game runs in Python and pygame on a laptop. An Arduino UNO Q drives the rover over Wi-Fi with a Logitech C920 on a stepper pan, a second UNO Q runs the HUD with a 16x2 LCD, OLED, LEDs, buzzer and joystick, and an Arduino UNO R3 aims a green laser at the predicted landing spot with a stepper and servo, using an HC-SR04 for distance. Every link speaks plain text over serial or Wi-Fi and times out safely if it drops.",
