@@ -209,24 +209,14 @@ a {
   max-width: 520px;
 }
 
-.routemap::before,
-.routemap::after {
+.routemap::before {
   content: "";
   position: absolute;
   left: 12.5%;
+  right: 12.5%;
   top: 16px;
   height: 4px;
-}
-
-.routemap::before {
-  right: 12.5%;
   background: var(--border-strong);
-}
-
-.routemap::after {
-  width: calc(75% * var(--progress, 1));
-  background: var(--line);
-  transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
 }
 
 .routemap li {
@@ -283,28 +273,6 @@ a {
 .rm-stop:hover .rm-dot {
   border-color: var(--text);
   transform: scale(1.2);
-}
-
-.rm-lit .rm-dot {
-  background: var(--line);
-  border-color: var(--line);
-}
-
-.rm-flash .rm-dot {
-  animation: rm-blink 0.5s steps(1, end) 3;
-}
-
-@keyframes rm-blink {
-  0% {
-    background: var(--line);
-    border-color: var(--line);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--line) 28%, transparent);
-  }
-  50% {
-    background: var(--bg);
-    border-color: var(--text-2);
-    box-shadow: none;
-  }
 }
 
 .is-current .rm-stop {

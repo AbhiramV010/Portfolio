@@ -139,6 +139,7 @@
   gap: 10px;
   padding: 9px 14px 7px 12px;
   border: 1px solid var(--border-strong);
+  background: var(--bg);
   color: var(--text-2);
   text-decoration: none;
   font-family: var(--font-sign);
@@ -167,6 +168,12 @@
   font-family: var(--font-sign);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
+}
+
+/* Filled past its edges so the backdrop map lines stop short of the text. */
+.status span {
+  background: var(--bg);
+  box-shadow: 0 0 0 6px var(--bg);
 }
 
 @media (max-width: 720px) {

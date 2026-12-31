@@ -31,7 +31,7 @@ const timeline = [
   { date: "Nov 2026 - Present", event: "Campion Investment Club — Chapter Executive", subtitle: null, detail: null, highlight: true },
   { date: "Nov 2026 - Present", event: "STEAM IC — Computer Science Coordinator", subtitle: null, detail: null, highlight: true },
   { date: "Oct 2026 - Present", event: "VEX Robotics — Chapter Leader", subtitle: "Leading Campion Robotics, competing at Skills Ontario 2027 in the VEX V5 track.", detail: null, highlight: true },
-  { date: "Oct 2026 - Present", event: "Campion AI/Web Dev Club — Teaching Coordinator", subtitle: null, detail: null, highlight: true },
+  { date: "Oct 2026 - Present", event: "Campion AI/Web Dev Club — Founder", subtitle: null, detail: null, highlight: true },
   { date: "Jul 2026 - Sep 2026", event: "Railway Academy — Summer Engineering Intern", subtitle: "Built railway asset classification for edge deployment, testing six computer vision architectures on resource-constrained hardware.", detail: "Weighed accuracy, speed and model size so the model could run offline in the field, detecting trains, track, signals, platforms, overhead wire and crossing gates.", highlight: false },
   { date: "Jan 2026 - Sep 2026", event: "Toastmasters International — General Member", subtitle: "Took part in weekly speaking activities at the Brampton Gavel Club, from prepared speeches to impromptu \"Table Topics\".", detail: null, highlight: false },
   { date: "Sep 2025 - Jun 2026", event: "STEAM IC — Chapter Executive", subtitle: "Taught and oversaw students competing in the Computer Science event at STEAM ICAC.", detail: "Competed at STEAM ICAC 2026 with Iris-Lite, my team's solution to the storage and power consumption of security cameras.", highlight: false },

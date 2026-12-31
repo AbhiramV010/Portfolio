@@ -7,7 +7,7 @@ const STATS = [
   { value: new Date().getFullYear() - STARTED_CODING, label: "Years coding" },
   { value: PROJECTS.length, label: "Projects built" },
   { value: PROJECTS.filter((p) => String(p.event).trim() !== String(p.year)).length, label: "Competitions" },
-  { value: PROJECTS.filter((p) => p.podium).length, label: "Podium finishes" },
+  { value: PROJECTS.filter((p) => p.podium).length, label: "Awards" },
 ];
 
 export default function StatsSign() {

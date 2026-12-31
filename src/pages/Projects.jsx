@@ -11,7 +11,7 @@ const ALL = "All";
 
 const KINDS = [
   { key: ALL, label: "All", test: () => true },
-  { key: "podium", label: "Podium", test: (p) => p.podium },
+  { key: "podium", label: "Awards", test: (p) => p.podium },
   { key: "competition", label: "Competitions", test: (p) => p.competition },
   { key: "personal", label: "Personal", test: (p) => !p.competition },
 ];
@@ -97,7 +97,7 @@ function Card({ project, index, terms, onOpen }) {
           <span className="card-no">{pad(NUMBER.get(project.slug))}</span>
           {place && (
             <span className="card-place">
-              <Trophy title="Podium finish" />
+              <Trophy title="Award" />
               <span>{place}</span>
             </span>
           )}
@@ -138,7 +138,7 @@ function Stop({ project, index, first, last, terms, onOpen }) {
       <Link href={pathFor("project", project.slug)} className="stop-btn" onNavigate={onOpen}>
         <span className="stop-no">
           {pad(NUMBER.get(project.slug))}
-          {podium && <Trophy className="stop-trophy" title="Podium finish" />}
+          {podium && <Trophy className="stop-trophy" title="Award" />}
         </span>
         <span className="stop-marker" aria-hidden="true" />
         <span className="stop-name">{name}</span>
