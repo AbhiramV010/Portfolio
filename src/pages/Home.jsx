@@ -8,7 +8,7 @@ import { Arrow } from "../components/icons";
 import { pathFor } from "../routes";
 import "./Home.css";
 
-const ROLES = ["High School Junior", "embedded systems", "software developer", "aircraft", "aspiring engineer"];
+const ROLES = ["High School Junior", "embedded systems", "software developer", "aspiring engineer"];
 
 const getGreeting = () => {
   const hour = new Date().getHours();
