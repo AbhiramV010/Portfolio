@@ -1,5 +1,20 @@
 [
   {
+    "name": "Rover 2.0",
+    "flapLength": 9,
+    "desc": "A four-wheel rover (the Split-Wing Mech Buggy) that I drive from a web page with a game controller or WASD, with live video over WebRTC from an old phone mounted on top. One Arduino UNO Q runs everything on board: Python on the Linux side hosts the control page and saves pictures, and C++ on the microcontroller runs the motors and sensors and makes every safety decision. Like an Airbus side-stick, the controller is only a request. The car starts locked, slows as it nears an obstacle and stops at 20 cm, caps reverse at 40% because there is no rear sensor, and locks itself if commands stop for 240 ms, even if the Linux side freezes. Two-person build: my teammate did the wiring, and I handled the software and system design, using AI tools to help write and test the code.",
+    "event": "2026",
+    "year": 2026,
+    "started": "2026-12",
+    "stack": [
+      "Python",
+      "C++",
+      "JavaScript",
+      "Arduino UNO Q",
+      "WebRTC"
+    ]
+  },
+  {
     "name": "Ball and Beam Balancer",
     "flapLength": 22,
     "desc": "A tilting beam built to roll a ball to a target spot and hold it there. An HC-SR04 ultrasonic sensor measures the ball's position, an Arduino UNO Q runs a PID loop every 40 ms, and an SG90 servo tilts the beam. If the ball gets stuck off target, the code adds tilt, up to 15 degrees, until it moves. The servo library jittered on the UNO Q, so the sketch times the servo pulses itself. I first built it with a stepper motor, then rebuilt it with a servo.",
