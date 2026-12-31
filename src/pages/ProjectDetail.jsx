@@ -4,6 +4,42 @@ import { Arrow } from "../components/icons";
 import { PROJECTS } from "../data/projects";
 import "./ProjectDetail.css";
 
+// An .mp4 in public/media plays inline with `photo` as its poster; other media URLs are
+// embeds. With no media, the photo stands alone.
+function Media({ name, mediaSrc, photo }) {
+  if (mediaSrc?.endsWith(".mp4")) {
+    return (
+      <video
+        className="detail-file"
+        src={mediaSrc}
+        poster={photo?.src}
+        width={photo?.width}
+        height={photo?.height}
+        aria-label={`${name} demo`}
+        preload="metadata"
+        controls
+        loop
+        muted
+        playsInline
+      />
+    );
+  }
+  if (mediaSrc) {
+    return (
+      <div className="detail-media">
+        <iframe
+          src={mediaSrc}
+          title={`${name} demo`}
+          loading="lazy"
+          allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture"
+          allowFullScreen
+        />
+      </div>
+    );
+  }
+  return <img className="detail-file" src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />;
+}
+
 export default function ProjectDetail({ slug, onBack }) {
   const project = PROJECTS.find((p) => p.slug === slug);
 
@@ -15,7 +51,8 @@ export default function ProjectDetail({ slug, onBack }) {
     );
   }
 
-  const { name, accolade, year, stack = [], desc, actions, mediaSrc } = project;
+  const { name, accolade, year, stack = [], desc, actions, mediaSrc, photo } = project;
+  const hasMedia = Boolean(mediaSrc || photo);
 
   return (
     <>
@@ -24,7 +61,7 @@ export default function ProjectDetail({ slug, onBack }) {
       <div className="page">
         <BackButton onBack={onBack} />
 
-        <div className={`detail${mediaSrc ? " detail--media" : ""}`}>
+        <div className={`detail${hasMedia ? " detail--media" : ""}`}>
           <div className="detail-copy">
             <p className="detail-desc">{desc}</p>
 
@@ -52,17 +89,7 @@ export default function ProjectDetail({ slug, onBack }) {
             </div>
           </div>
 
-          {mediaSrc && (
-            <div className="detail-media">
-              <iframe
-                src={mediaSrc}
-                title={`${name} demo`}
-                loading="lazy"
-                allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-          )}
+          {hasMedia && <Media name={name} mediaSrc={mediaSrc} photo={photo} />}
         </div>
       </div>
     </>

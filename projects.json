@@ -6,6 +6,14 @@
     "event": "2026",
     "year": 2026,
     "started": "2026-12",
+    "thumb": "/media/rover-2-0-thumb.jpg",
+    "mediaSrc": "/media/rover-2-0.mp4",
+    "photo": {
+      "src": "/media/rover-2-0.jpg",
+      "width": 960,
+      "height": 768,
+      "alt": "Rover 2.0 with yellow wheels and a phone mounted on top showing the live control page"
+    },
     "stack": [
       "Python",
       "C++",
@@ -27,6 +35,13 @@
     "event": "2026",
     "year": 2026,
     "started": "2026-12",
+    "thumb": "/media/ball-and-beam-balancer-thumb.jpg",
+    "photo": {
+      "src": "/media/ball-and-beam-balancer.jpg",
+      "width": 1080,
+      "height": 1080,
+      "alt": "Orange 3D-printed beam with an ultrasonic sensor at one end, wired to an Arduino UNO Q"
+    },
     "stack": [
       "C++",
       "Arduino UNO Q",
@@ -42,6 +57,13 @@
     "event": "NASA Space Apps 2026 Toronto, team D NOVAS",
     "year": 2026,
     "started": "2026-11-14",
+    "thumb": "/media/t-minus-6-thumb.jpg",
+    "photo": {
+      "src": "/media/t-minus-6.jpg",
+      "width": 1080,
+      "height": 810,
+      "alt": "The T_Minus_6 rover from above, with a webcam on a stepper mount and an Arduino UNO Q"
+    },
     "stack": [
       "Python",
       "pygame",
@@ -65,6 +87,13 @@
     "event": "LarpHacks 26 - First Place",
     "year": 2026,
     "started": "2026-11-01",
+    "thumb": "/media/quack-overflow-thumb.jpg",
+    "photo": {
+      "src": "/media/quack-overflow.jpg",
+      "width": 1080,
+      "height": 1080,
+      "alt": "A glittery green rubber duck with an LED on its head, held above an Arduino UNO Q"
+    },
     "podium": true,
     "stack": [
       "Python",
