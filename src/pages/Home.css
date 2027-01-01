@@ -1,468 +1,493 @@
-.home-page {
-  justify-content: flex-start;
-  gap: clamp(18px, 4vh, 40px);
-  padding-top: 4px;
-  padding-bottom: 12px;
-}
-
-.role-screen {
-  position: relative;
-  align-self: flex-start;
+.home {
+  flex: 1;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  width: min(100%, 28rem);
-  margin-top: 8px;
-  padding: 10px 16px 10px 14px;
+  flex-direction: column;
   overflow: hidden;
-  background: #040405;
-  border: 1px solid #2a2a2f;
-  border-radius: 6px;
-  box-shadow:
-    inset 0 0 24px rgba(0, 0, 0, 0.95),
-    0 0 0 4px #0e0e11,
-    0 18px 36px -22px rgba(255, 199, 44, 0.3);
 }
 
-.role-screen::after {
-  content: "";
+.board {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.board-inner {
+  position: relative;
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(24px, 4vh, 48px) var(--gutter) 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Traces ---------- */
+
+.traces {
   position: absolute;
   inset: 0;
+  overflow: visible;
   pointer-events: none;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.06), transparent 38%);
 }
 
-.role-arrow {
-  flex: none;
-  width: 26px;
-  height: 20px;
-  fill: var(--line-1);
-  filter: drop-shadow(0 0 4px rgba(255, 199, 44, 0.75));
-  animation: arrow-blink 1.6s steps(1, end) infinite;
+.trace,
+.signal {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-width: 3.5;
 }
 
-.role-text {
-  min-width: 0;
-  font-family: "Doto", var(--font-sign);
-  font-weight: 800;
-  font-variation-settings: "ROND" 100;
-  font-size: clamp(1rem, 3.2vw, 1.6rem);
-  line-height: 1.1;
-  letter-spacing: 0.02em;
-  color: var(--line-1);
-  text-shadow: 0 0 6px rgba(255, 199, 44, 0.6), 0 0 18px rgba(255, 199, 44, 0.25);
-  overflow-wrap: anywhere;
-  animation: led-on 0.5s steps(1, end) both;
+.trace {
+  stroke: var(--copper);
+  transition: stroke 0.15s ease;
 }
 
-@keyframes led-on {
-  0% { opacity: 0; }
-  20% { opacity: 1; }
-  38% { opacity: 0.15; }
-  58%, 100% { opacity: 1; }
+.trace.is-live {
+  stroke: var(--copper-lit);
 }
 
-@keyframes arrow-blink {
-  0%, 100% { opacity: 1; }
-  55% { opacity: 0.15; }
+/* Short pulses leave the chip every few seconds, and stream while a part is hovered. */
+.signal {
+  stroke: var(--gold-hi);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+  stroke-dasharray: 3 197;
+  stroke-dashoffset: 4;
+  animation: signal 7s linear calc(var(--i) * -2.3s) infinite;
 }
 
-.ways {
+.signal.is-live {
+  stroke-dasharray: 5 20;
+  animation: stream 0.5s linear infinite;
+}
+
+@keyframes signal {
+  0% { stroke-dashoffset: 4; }
+  22%, 100% { stroke-dashoffset: -101; }
+}
+
+@keyframes stream {
+  from { stroke-dashoffset: 25; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* ---------- Name, display, chip ---------- */
+
+.hero {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.way {
-  display: flex;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
-  padding: 22px 20px 20px;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-  text-decoration: none;
-  font-family: var(--font-sign);
-  font-size: clamp(1.1rem, 2vw, 1.4rem);
-  letter-spacing: 0.1em;
-  transition: border-color 0.15s ease, transform 0.06s ease;
+  gap: clamp(40px, 8vw, 110px);
 }
 
-.way-label {
+.hero-id {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.hero h1 {
+  font: 700 clamp(3rem, min(9.4vw, 14vh), 7.4rem)/0.92 var(--font-silk);
+  letter-spacing: -0.025em;
+}
+
+.oled {
+  width: min(100%, 27rem);
+  display: flex;
+  align-items: stretch;
+  background: var(--oled-board);
+  border-radius: 4px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.oled-glass {
   flex: 1;
   min-width: 0;
+  margin: 9px 0 9px 10px;
+  padding: 9px 14px 10px;
+  background: #050708;
+  border-radius: 2px;
+  font-family: "Doto", monospace;
+  font-variation-settings: "ROND" 100;
+  color: #a9e8ff;
 }
 
-.way > svg {
-  flex: none;
-  width: 1.2em;
-  height: 1.2em;
-  color: var(--text-3);
-  transition: color 0.15s ease, translate 0.15s ease;
+.oled-small {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.way:hover {
-  border-color: var(--line);
+.oled-text {
+  font-size: clamp(1rem, 5vw, 1.75rem);
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  animation: oled-wipe 0.35s steps(8, end);
 }
 
-.way:hover > svg:last-child {
-  color: var(--line);
-  translate: 4px 0;
+@keyframes oled-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 
-.way:active {
-  transform: translateY(1px);
-}
-
-.home-foot {
+.oled-header {
+  padding: 9px 7px 9px 10px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px 32px;
-}
-
-.socials {
+  flex-direction: column;
+  justify-content: space-around;
   list-style: none;
-  padding: 0;
+  font: 600 0.68rem/1 var(--font-body);
+}
+
+.oled-header li {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.social {
-  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 14px 7px 12px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
-  color: var(--text-2);
-  text-decoration: none;
-  font-family: var(--font-sign);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
-.social svg {
-  width: 20px;
-  height: 20px;
-}
-
-.social:hover {
-  color: var(--line-1);
-  border-color: var(--line-1);
-  transform: translateY(-2px);
+.oled-header .pad {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
 .status {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  color: var(--text-3);
-  font-family: var(--font-sign);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
+  gap: 12px;
+  font-weight: 500;
 }
 
-/* Filled past its edges so the backdrop map lines stop short of the text. */
-.status span {
-  background: var(--bg);
-  box-shadow: 0 0 0 6px var(--bg);
+.mcu-seat {
+  width: clamp(190px, min(30vw, 38vh), 350px);
+  aspect-ratio: 1;
 }
 
-@media (max-width: 720px) {
-  .ways {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.track {
-  position: relative;
-  flex: none;
-  height: var(--track-h);
-  overflow: hidden;
-}
-
-.track::before,
-.track::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-}
-
-.track::before {
-  bottom: 3px;
-  height: 6px;
-  background: repeating-linear-gradient(90deg, var(--border) 0 2px, transparent 2px 16px);
-}
-
-.track::after {
-  bottom: 10px;
-  height: 2px;
-  background: var(--border-strong);
-}
-
-.train {
-  --cycle: 20s;
-  --lead: 2s;
-  --train-h: clamp(30px, 4.4vw, 46px);
-  position: absolute;
-  left: 0;
-  bottom: calc(12px - var(--train-h) * 12 / 56);
-  width: max-content;
-  transform: translateX(-100%);
-  will-change: transform;
-  animation: train-run var(--cycle) linear var(--lead) infinite both;
-}
-
-.train svg {
+.mcu {
   display: block;
-  height: var(--train-h);
-  width: auto;
-}
-
-.train::before {
-  content: "";
-  position: absolute;
-  right: 100%;
-  bottom: 4px;
-  width: 38%;
-  height: 55%;
-  background: linear-gradient(90deg, transparent, rgba(255, 199, 44, 0.09));
-  animation: train-streak var(--cycle) linear var(--lead) infinite both;
-}
-
-.train-body {
-  fill: #14141a;
-  stroke: var(--border-strong);
-  stroke-width: 1;
-}
-
-.train-stripe {
-  fill: var(--line-1);
-  opacity: 0.85;
-}
-
-.train-door {
-  fill: #14141a;
-  stroke: var(--border-strong);
-}
-
-.train-doorway {
-  fill: #ffd466;
-  opacity: 0.75;
-}
-
-.train-leaf {
-  transform-box: fill-box;
-  animation: train-leaf var(--cycle) linear var(--lead) infinite both;
-}
-
-.train-leaf-l {
-  transform-origin: left center;
-}
-
-.train-leaf-r {
-  transform-origin: right center;
-}
-
-.train-glass {
-  fill: rgba(255, 199, 44, 0.16);
-}
-
-.train-light {
-  fill: #fff;
-  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
-}
-
-/* Arrive and brake to the centre, dwell with doors open, then pull out. */
-@keyframes train-run {
-  0% {
-    transform: translateX(-100%);
-    animation-timing-function: cubic-bezier(0.15, 0.65, 0.25, 1);
-  }
-  20%,
-  40% {
-    transform: translateX(calc(50vw - 50%));
-    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
-  }
-  60%,
-  100% {
-    transform: translateX(100vw);
-  }
-}
-
-@keyframes train-streak {
-  0% { opacity: 1; }
-  18%, 40% { opacity: 0; }
-  47%, 100% { opacity: 1; }
-}
-
-@keyframes train-leaf {
-  0%, 21% { transform: scaleX(1); }
-  24%, 36% { transform: scaleX(0.08); }
-  39%, 100% { transform: scaleX(1); }
-}
-
-.sysmap {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  overflow: visible;
 }
 
-.sysmap-route {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.28;
+.mcu-pin { fill: var(--tin); }
+.mcu-body { fill: #0c0d0e; }
+.mcu-face { fill: var(--epoxy); }
+.mcu-dot { fill: #0b0c0d; stroke: #34363a; stroke-width: 1.5; }
+
+.mcu-mark,
+.mcu-sub {
+  fill: #b9bdc1;
+  font-family: var(--font-silk);
+  text-anchor: middle;
 }
 
-.sysmap-stop {
-  fill: var(--bg);
-  stroke: var(--line);
-  stroke-width: 3;
-  opacity: 0.4;
+.mcu-mark { font-size: 44px; font-weight: 700; }
+.mcu-sub { font-size: 16px; font-weight: 600; letter-spacing: 0.08em; }
+
+.passive-pad { fill: var(--gold); }
+.passive-end { fill: var(--tin); }
+.passive-body { fill: #b08a5a; }
+
+/* ---------- Destinations ---------- */
+
+/* Room for the bus between the chip and the parts. Takes up slack on tall screens. */
+.bus-run {
+  flex: 1 1 auto;
+  min-height: 126px;
+  max-height: 380px;
 }
 
-@media (max-width: 720px) {
-  .sysmap {
-    opacity: 0.55;
-  }
+.parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 
-.depot {
-  --track-h: clamp(58px, 8vw, 74px);
+.part {
   position: relative;
-  flex: none;
-}
-
-.depot .track {
-  z-index: 1;
-}
-
-.station-sign {
-  position: relative;
-  z-index: 2;
-  width: min(100% - 2 * var(--gutter), 24rem);
-  margin: 0 var(--gutter) 0 auto;
-  background: #050506;
-  border: 2px solid #cfcfd6;
-  border-radius: 4px;
-  box-shadow: 0 0 0 3px #050506, 0 14px 28px -10px rgba(0, 0, 0, 0.8);
-}
-
-.station-sign::before,
-.station-sign::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  width: 6px;
-  height: calc(var(--track-h) - 3px);
-  background: linear-gradient(90deg, #3a3a42, #7a7a86, #3a3a42);
-}
-
-.station-sign::before {
-  left: 14%;
-}
-
-.station-sign::after {
-  right: 14%;
-}
-
-.sign-head {
+  min-height: 92px;
+  padding: 20px 22px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 14px 6px;
-  background: var(--line-1);
-  border-radius: 2px 2px 0 0;
-  color: #0a0a0c;
-  font-family: var(--font-sign);
-  font-size: 0.78rem;
-  letter-spacing: 0.22em;
+  gap: 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--module);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  font: 700 clamp(1rem, 2.4vw, 1.7rem)/1.1 var(--font-silk);
+  transition: transform 0.15s ease, background 0.15s ease;
 }
 
-.sign-head svg {
-  width: 1.4em;
-  height: 1.4em;
+.part:hover {
+  transform: translateY(-2px);
 }
 
-.sign-grid {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  margin: 0;
+.part:active {
+  transform: translateY(1px);
 }
 
-.sign-cell {
+.part-pads {
+  position: absolute;
+  top: -7px;
+  left: 22px;
   display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 3px;
-  padding: 6px 11px 5px 12px;
+  gap: 6px;
 }
 
-.sign-cell + .sign-cell {
-  border-left: 1px solid #34343b;
+.part-pads .pad {
+  width: 9px;
+  height: 16px;
 }
 
-.sign-cell dt {
-  font-family: var(--font-sign);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  line-height: 1.25;
-  color: var(--text-2);
+.part-ref {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  color: var(--silk-2);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
-.sign-cell dd {
+.part-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.part > svg {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  color: var(--gold);
+  transition: translate 0.15s ease;
+}
+
+.part:hover > svg {
+  translate: 4px 0;
+}
+
+/* ---------- Stats and board colour ---------- */
+
+.board-foot {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+}
+
+.tps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px clamp(22px, 3.4vw, 46px);
+}
+
+.tp {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: "pad value" "ref label";
+  align-items: center;
+  column-gap: 10px;
+}
+
+.tp dd {
+  grid-area: value;
+  font: 700 1.9rem/1 var(--font-silk);
+}
+
+.tp dt {
+  grid-area: label;
+  font-size: 0.98rem;
+  line-height: 1.3;
+}
+
+.tp-pad {
+  grid-area: pad;
+  justify-self: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--plate);
+}
+
+.tp-ref {
+  grid-area: ref;
+  color: var(--silk-2);
+  font: 600 0.8rem/1.3 var(--font-silk);
+}
+
+.masks {
   margin: 0;
-  font-family: var(--font-sign);
-  font-size: 2rem;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: #fff;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
 }
 
-@media (min-width: 1600px) {
-  .depot {
-    padding-top: 140px;
-  }
-
-  .station-sign {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 100px;
-    margin: 0;
-  }
-
-  .station-sign::before,
-  .station-sign::after {
-    height: 98px;
-  }
+.masks legend {
+  float: left;
+  margin-right: 10px;
+  padding: 0;
+  font-size: 0.98rem;
 }
 
-@media (max-width: 480px) {
-  .sign-grid {
+.masks label {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.masks input {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid var(--silk-2);
+  border-radius: 50%;
+  background: var(--copper);
+  cursor: pointer;
+}
+
+.masks input:checked {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold);
+}
+
+/* ---------- Edge connector ---------- */
+
+.edge {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--maxw) - 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+}
+
+/* The slot the board plugs into. */
+.edge::after {
+  content: "";
+  position: absolute;
+  left: -50vw;
+  right: -50vw;
+  bottom: 0;
+  height: 14px;
+  background: var(--ink);
+}
+
+.finger-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.finger-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-weight: 600;
+}
+
+.finger-label svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.fingers {
+  height: 62px;
+  padding: 0 5%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.fingers span {
+  width: 11%;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(100deg, var(--gold-hi), var(--gold) 40%, var(--gold-lo));
+  transition: filter 0.15s ease;
+}
+
+.finger-group:hover {
+  color: var(--gold-hi);
+}
+
+.finger-group:hover .fingers span {
+  filter: brightness(1.15);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 40px;
+  }
+  .hero-id {
+    width: 100%;
+    gap: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(3.2rem, 18vw, 6rem);
+  }
+  .mcu-seat {
+    width: 190px;
+  }
+  .bus-run {
+    min-height: 112px;
+  }
+  .parts {
+    gap: 10px;
+  }
+  .part {
+    min-height: 84px;
+    padding: 18px 10px 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .part-pads {
+    left: 12px;
+    gap: 4px;
+  }
+  .part-pads .pad {
+    width: 7px;
+    height: 14px;
+  }
+  .part-ref {
+    top: auto;
+    bottom: 9px;
+  }
+  .tps {
+    width: 100%;
+    display: grid;
     grid-template-columns: 1fr 1fr;
   }
-
-  .sign-cell:nth-child(odd) {
-    border-left: 0;
+  .tp {
+    justify-content: start;
   }
-
-  .sign-cell:nth-child(n + 3) {
-    border-top: 1px solid #34343b;
+  .finger-label {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.92rem;
+  }
+  .edge {
+    padding: 0 8px;
   }
 }

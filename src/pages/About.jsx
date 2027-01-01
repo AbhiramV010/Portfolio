@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Fascia from "../components/Fascia";
+import PageTitle from "../components/PageTitle";
 import BackButton from "../components/BackButton";
 import { useReveal } from "../hooks/useReveal";
 import "./About.css";
@@ -67,10 +67,10 @@ function Education({ item }) {
         <span className="edu-small">{item.date}</span>
       </div>
       <div className="edu-row">
-        <span className="tag tag--live">{item.degree}</span>
+        <span>{item.degree}</span>
         <span className="edu-small">{item.location}</span>
       </div>
-      {item.honor && <p className="edu-honor">» {item.honor}</p>}
+      {item.honor && <p className="edu-honor">{item.honor}</p>}
     </div>
   );
 }
@@ -99,7 +99,7 @@ function TimelineRow({ item, id, open, onToggle }) {
             <span className="tl-org">{org}</span>
             {role && <span className="tl-role">{role}</span>}
           </h3>
-          <span className={`tag${item.highlight ? " tag--live" : ""}`}>{item.date}</span>
+          <span className="stamp">{item.date}</span>
         </div>
 
         {item.subtitle && <p className="tl-sub">{item.subtitle}</p>}
@@ -113,7 +113,7 @@ function TimelineRow({ item, id, open, onToggle }) {
               aria-controls={id}
               onClick={onToggle}
             >
-              {open ? "READ LESS -" : "READ MORE +"}
+              {open ? "Read less" : "Read more"}
             </button>
             <div id={id} className={`tl-detail${open ? " is-open" : ""}`}>
               <p>{item.detail}</p>
@@ -131,7 +131,7 @@ function Certification({ cert }) {
     <li className="cert">
       <div className="cert-row">
         <span className="cert-name">{cert.name}</span>
-        <span className={`tag${inProgress ? " tag--live" : ""}`}>{cert.date}</span>
+        <span className={`stamp${inProgress ? " stamp--live" : ""}`}>{cert.date}</span>
       </div>
       <span className="cert-issuer">{cert.issuer}</span>
       {cert.credentialId && <span className="cert-id">ID: {cert.credentialId}</span>}
@@ -144,12 +144,12 @@ export default function About({ onBack }) {
 
   return (
     <>
-      <Fascia line={5} title="About Me" />
+      <PageTitle title="About Me" />
 
-      <div className="page">
+      <div className="page about-page">
         <BackButton onBack={onBack} />
 
-        <section className="panel about-intro">
+        <section className="about-intro">
           <p>
             I am a high school student at St. Edmund Campion CSS, a junior
             developer, and an aspiring electrical engineer bridging the gap

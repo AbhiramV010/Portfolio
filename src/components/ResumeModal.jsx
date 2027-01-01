@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Arrow } from "./icons";
-import { RESUME_DRIVE_URL, RESUME_PREVIEW_URL } from "../lines";
+import { RESUME_DRIVE_URL, RESUME_PREVIEW_URL } from "../nav";
 
 export default function ResumeModal({ onClose }) {
   const closeRef = useRef(null);
@@ -34,7 +34,7 @@ export default function ResumeModal({ onClose }) {
               <Arrow dir="external" />
             </a>
             <button type="button" className="back-btn" ref={closeRef} onClick={onClose}>
-              CLOSE
+              Close
             </button>
           </div>
         </div>

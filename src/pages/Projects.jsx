@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import Fascia from "../components/Fascia";
+import PageTitle from "../components/PageTitle";
 import BackButton from "../components/BackButton";
 import { Arrow, GridIcon, ListIcon, Play, Search, Trophy } from "../components/icons";
 import Link from "../components/Link";
@@ -23,7 +23,7 @@ const SORTS = [
 ];
 
 const NUMBER = new Map(PROJECTS.map((p, i) => [p.slug, i + 1]));
-const pad = (n) => String(n).padStart(2, "0");
+const refdes = (slug) => `U${NUMBER.get(slug)}`;
 
 // Filters live outside the component so they survive a trip into a project and back.
 const memory = { query: "", year: ALL, kind: ALL, sort: "newest" };
@@ -72,19 +72,19 @@ function Tags({ stack, terms, max }) {
   return (
     <>
       {shown.map(({ tech, hit }) => (
-        <span key={tech} className={`tag${hit ? " tag--live" : ""}`}>{tech}</span>
+        <span key={tech} className={`tag${hit ? " tag--hit" : ""}`}>{tech}</span>
       ))}
-      {extra > 0 && <span className="tag tag--more">+{extra}</span>}
+      {extra > 0 && <span className="tags-more">+{extra}</span>}
     </>
   );
 }
 
-function Card({ project, index, terms, onOpen }) {
+function Card({ project, terms, onOpen }) {
   const { name, accolade, year, desc, place, thumb, mediaSrc, stack } = project;
   const [broken, setBroken] = useState(false);
 
   return (
-    <li className="card-item" style={{ "--n": index }}>
+    <li className="card-item">
       <Link href={pathFor("project", project.slug)} className="card" onNavigate={onOpen}>
         <div className="card-media">
           {thumb && !broken ? (
@@ -94,7 +94,6 @@ function Card({ project, index, terms, onOpen }) {
               <span>{name}</span>
             </span>
           )}
-          <span className="card-no">{pad(NUMBER.get(project.slug))}</span>
           {place && (
             <span className="card-place">
               <Trophy title="Award" />
@@ -109,14 +108,14 @@ function Card({ project, index, terms, onOpen }) {
         </div>
 
         <div className="card-body">
+          <div className="card-head">
+            <h3 className="card-name">{name}</h3>
+            <span className="card-no">{refdes(project.slug)}</span>
+          </div>
           <p className="card-meta">
             {year}
             {accolade && <span> · {accolade}</span>}
           </p>
-          <div className="card-head">
-            <h3 className="card-name">{name}</h3>
-            <Arrow className="card-arrow" />
-          </div>
           <p className="card-desc">{desc}</p>
           <div className="card-tags">
             <Tags stack={stack} terms={terms} max={2} />
@@ -127,20 +126,16 @@ function Card({ project, index, terms, onOpen }) {
   );
 }
 
-function Stop({ project, index, first, last, terms, onOpen }) {
+function Stop({ project, terms, onOpen }) {
   const { name, accolade, podium, year, stack } = project;
 
   return (
-    <li
-      className={`stop${first ? " is-first" : ""}${last ? " is-last" : ""}`}
-      style={{ "--n": index }}
-    >
+    <li className="stop">
       <Link href={pathFor("project", project.slug)} className="stop-btn" onNavigate={onOpen}>
         <span className="stop-no">
-          {pad(NUMBER.get(project.slug))}
+          {refdes(project.slug)}
           {podium && <Trophy className="stop-trophy" title="Award" />}
         </span>
-        <span className="stop-marker" aria-hidden="true" />
         <span className="stop-name">{name}</span>
         <span className="stop-meta">{year}{accolade ? ` · ${accolade}` : ""}</span>
         <span className="stop-stack">
@@ -238,11 +233,7 @@ export default function Projects({ onBack, onOpenProject }) {
 
   return (
     <>
-      <Fascia
-        line={2}
-        title="Projects"
-        sub={`${PROJECTS.length} total projects`}
-      />
+      <PageTitle title="Projects" />
 
       <div className="page">
         <BackButton onBack={onBack} />
@@ -322,7 +313,7 @@ export default function Projects({ onBack, onOpenProject }) {
 
         <div className="results">
           <p aria-live="polite">
-            Showing <b>{pad(visible.length)}</b> of {PROJECTS.length}
+            Showing {visible.length} of {PROJECTS.length}
           </p>
           {filtered && visible.length > 0 && (
             <button type="button" className="results-clear" onClick={reset}>
@@ -332,7 +323,7 @@ export default function Projects({ onBack, onOpenProject }) {
         </div>
 
         {visible.length === 0 ? (
-          <div className="empty panel">
+          <div className="empty">
             <p>No projects match{terms.length ? ` "${query.trim()}"` : " those filters"}.</p>
             <button type="button" className="action" onClick={reset}>Clear filters</button>
           </div>
@@ -351,30 +342,26 @@ export default function Projects({ onBack, onOpenProject }) {
                 )}
                 <ul className="cards">
                   {g.items.map((p) => (
-                    <Card key={p.slug} project={p} index={visible.indexOf(p)} terms={terms} onOpen={open(p)} />
+                    <Card key={p.slug} project={p} terms={terms} onOpen={open(p)} />
                   ))}
                 </ul>
               </section>
             ))}
           </div>
         ) : (
-          <section className="panel board">
-            <div className="board-cols" aria-hidden="true">
-              <span>No.</span>
-              <span />
+          <section className="bom">
+            <div className="bom-cols" aria-hidden="true">
+              <span>Ref</span>
               <span>Project</span>
-              <span>Year/Event</span>
+              <span>Year and event</span>
               <span className="col-stack">Stack</span>
               <span />
             </div>
             <ol className="stops">
-              {visible.map((p, i) => (
+              {visible.map((p) => (
                 <Stop
                   key={p.slug}
                   project={p}
-                  index={i}
-                  first={i === 0}
-                  last={i === visible.length - 1}
                   terms={terms}
                   onOpen={open(p)}
                 />

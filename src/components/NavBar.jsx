@@ -1,38 +1,37 @@
-import LineMark from "./LineMark";
 import Link from "./Link";
-import { ROUTE } from "../lines";
+import { NAV } from "../nav";
 import { pathFor } from "../routes";
 
-export default function RouteBar({ current, line, onNavigate, onResume }) {
+export default function NavBar({ current, onNavigate, onResume }) {
   return (
-    <header className="routebar">
-      <div className="routebar-inner">
+    <header className="navbar">
+      <div className="navbar-inner">
         <Link href="/" className="brand" onNavigate={() => onNavigate("home")} aria-label="Abhiram Vadali, home">
-          <LineMark line={line} />
-          <span className="brand-name">Abhiram Vadali</span>
+          <span className="brand-full">Abhiram Vadali</span>
+          <span className="brand-short" aria-hidden="true">AV</span>
         </Link>
 
         <nav aria-label="Site map">
-          <ol className="routemap">
-            {ROUTE.map((stop) => {
+          <ol className="net">
+            {NAV.map((stop) => {
               const isCurrent = stop.key === current;
               const inner = (
                 <>
-                  <span className="rm-dot" aria-hidden="true" />
-                  <span className="rm-label">{stop.label}</span>
+                  <span className="net-via" aria-hidden="true" />
+                  <span>{stop.label}</span>
                 </>
               );
 
               return (
                 <li key={stop.key} className={isCurrent ? "is-current" : undefined}>
                   {stop.modal ? (
-                    <button type="button" className="rm-stop" onClick={onResume}>
+                    <button type="button" className="net-stop" onClick={onResume}>
                       {inner}
                     </button>
                   ) : (
                     <Link
                       href={pathFor(stop.key)}
-                      className="rm-stop"
+                      className="net-stop"
                       onNavigate={() => onNavigate(stop.key)}
                       aria-current={isCurrent ? "page" : undefined}
                     >

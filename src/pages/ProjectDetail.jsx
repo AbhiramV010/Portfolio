@@ -1,4 +1,4 @@
-import Fascia from "../components/Fascia";
+import PageTitle from "../components/PageTitle";
 import BackButton from "../components/BackButton";
 import { Arrow } from "../components/icons";
 import { PROJECTS } from "../data/projects";
@@ -56,7 +56,7 @@ export default function ProjectDetail({ slug, onBack }) {
 
   return (
     <>
-      <Fascia line={2} title={name} sub={`${year}${accolade ? ` · ${accolade}` : ""}`} />
+      <PageTitle title={name} sub={`${year}${accolade ? ` · ${accolade}` : ""}`} />
 
       <div className="page">
         <BackButton onBack={onBack} />

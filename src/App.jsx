@@ -3,29 +3,21 @@ import Home from "./pages/Home";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import About from "./pages/About";
-import RouteBar from "./components/RouteBar";
-import Arrival from "./components/Arrival";
+import NavBar from "./components/NavBar";
+import Backdrop from "./components/Backdrop";
 import ResumeModal from "./components/ResumeModal";
-import { PROJECTS } from "./data/projects";
-import { ROUTE, VIEW_LINE, VIEW_STOP } from "./lines";
+import { VIEW_NAV } from "./nav";
 import { metaFor, parsePath, pathFor } from "./routes";
 import { playClick } from "./sound";
 
 const SWAP_MS = 225;
 const END_MS = 450;
 
-const arrivalLabel = (view, slug) =>
-  view === "project"
-    ? PROJECTS.find((p) => p.slug === slug)?.name
-    : ROUTE.find((stop) => stop.key === VIEW_STOP[view])?.label;
-
 export default function App() {
   const [initial] = useState(() => parsePath(window.location.pathname));
   const [displayView, setDisplayView] = useState(initial.view);
   const [selectedProjectSlug, setSelectedProjectSlug] = useState(initial.slug);
   const [transitioning, setTransitioning] = useState(false);
-  const [sweepLine, setSweepLine] = useState(1);
-  const [arrival, setArrival] = useState(null);
   const [resumeOpen, setResumeOpen] = useState(false);
   const pendingView = useRef(initial.view);
   const pendingProjectSlug = useRef(initial.slug);
@@ -43,7 +35,6 @@ export default function App() {
     leave();
     setDisplayView(view);
     setSelectedProjectSlug(slug);
-    setArrival({ id: Date.now(), label: arrivalLabel(view, slug) });
     window.history.pushState(null, "", pathFor(view, slug));
   };
 
@@ -51,7 +42,7 @@ export default function App() {
     if (transitioning || (target === displayView && projectSlug === selectedProjectSlug)) return;
     playClick();
 
-    // Projects <-> detail stay on the same line, so no fade.
+    // Projects <-> detail are one section, so no fade.
     if (target === "project" || (target === "projects" && displayView === "project")) {
       show(target, projectSlug);
       return;
@@ -59,7 +50,6 @@ export default function App() {
 
     pendingView.current = target;
     pendingProjectSlug.current = projectSlug;
-    setSweepLine(VIEW_LINE[target]);
     setTransitioning(true);
   };
 
@@ -69,7 +59,6 @@ export default function App() {
       leave();
       setDisplayView(pendingView.current);
       setSelectedProjectSlug(pendingProjectSlug.current);
-      setArrival({ id: Date.now(), label: arrivalLabel(pendingView.current, pendingProjectSlug.current) });
       window.history.pushState(null, "", pathFor(pendingView.current, pendingProjectSlug.current));
     }, SWAP_MS);
     const end = setTimeout(() => setTransitioning(false), END_MS);
@@ -91,7 +80,6 @@ export default function App() {
       leave();
       setDisplayView(view);
       setSelectedProjectSlug(slug);
-      setArrival({ id: Date.now(), label: arrivalLabel(view, slug) });
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -134,18 +122,15 @@ export default function App() {
     page = <Home onNavigate={navigate} onResume={openResume} />;
   }
 
-  const line = VIEW_LINE[displayView];
-
   return (
     <>
-      <div className={`station line-${line}`}>
-        <RouteBar current={VIEW_STOP[displayView]} line={line} onNavigate={navigate} onResume={openResume} />
-        <main className={`station-main${transitioning ? " is-fading" : ""}`} ref={mainRef} tabIndex={-1}>
+      <div className="site">
+        {displayView !== "home" && <Backdrop />}
+        <NavBar current={VIEW_NAV[displayView]} onNavigate={navigate} onResume={openResume} />
+        <main className={`site-main${transitioning ? " is-fading" : ""}`} ref={mainRef} tabIndex={-1}>
           {page}
         </main>
       </div>
-      {transitioning && <div className={`sweep line-${sweepLine}`} aria-hidden="true" />}
-      {arrival && <Arrival key={arrival.id} label={arrival.label} />}
       {resumeOpen && <ResumeModal onClose={() => setResumeOpen(false)} />}
     </>
   );
