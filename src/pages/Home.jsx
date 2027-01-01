@@ -1,90 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import Mcu from "../home/Mcu";
-import Traces from "../home/Traces";
-import { useTraces } from "../home/useTraces";
+import { useEffect, useRef } from "react";
 import Link from "../components/Link";
-import { Arrow } from "../components/icons";
-import { PROJECTS } from "../data/projects";
-import { MASKS, readMask, saveMask } from "../mask";
+import { KEYS } from "../board/layout";
+import { HOME } from "../content";
 import { pathFor } from "../routes";
 import "./Home.css";
-
-const ROLES = ["High School Junior", "Embedded systems", "Software developer", "Aspiring engineer"];
-const ROLE_MS = 5000;
-const STARTED_CODING = 2019;
-
-const getGreeting = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning!";
-  if (hour < 17) return "Good afternoon!";
-  return "Good evening!";
-};
-
-// A 128x32 display module, wired to the chip by its four header pads.
-function Oled() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setI((n) => (n + 1) % ROLES.length), ROLE_MS);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <div className="oled">
-      <div className="oled-glass">
-        <p className="oled-small">{getGreeting()}</p>
-        <p className="oled-text" key={i}>{ROLES[i]}</p>
-      </div>
-      <ul className="oled-header" aria-hidden="true">
-        {["GND", "VCC", "SCL", "SDA"].map((name) => (
-          <li key={name}>
-            {name}
-            <span className="pad" data-oled-pad />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-const STATS = [
-  { value: new Date().getFullYear() - STARTED_CODING, label: "Years coding" },
-  { value: PROJECTS.length, label: "Projects built" },
-  { value: PROJECTS.filter((p) => p.competition).length, label: "Competitions" },
-  { value: PROJECTS.filter((p) => p.podium).length, label: "Awards" },
-];
-
-function TestPoints() {
-  return (
-    <dl className="tps" aria-label="Stats">
-      {STATS.map(({ value, label }, i) => (
-        <div key={label} className="tp">
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-          <span className="tp-pad" aria-hidden="true" />
-          <span className="tp-ref" aria-hidden="true">TP{i + 1}</span>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function MaskPicker() {
-  const [mask, setMask] = useState(readMask);
-  const pick = (key) => {
-    setMask(key);
-    saveMask(key);
-  };
-  return (
-    <fieldset className="masks">
-      <legend>Board colour</legend>
-      {MASKS.map(({ key, label }) => (
-        <label key={key} data-mask={key} title={label}>
-          <input type="radio" name="mask" checked={mask === key} onChange={() => pick(key)} />
-          <span className="sr-only">{label}</span>
-        </label>
-      ))}
-    </fieldset>
-  );
-}
 
 const SOCIALS = [
   {
@@ -119,115 +38,96 @@ const SOCIALS = [
   },
 ];
 
-const PARTS = [
-  { key: "projects", label: "Projects", refdes: "J1" },
-  { key: "about", label: "About Me", refdes: "J2" },
-  { key: "resume", label: "Resume", refdes: "J3" },
-];
-const PADS = [0, 1, 2, 3];
-const FINGERS = [0, 1, 2, 3, 4, 5];
+// The board itself is drawn in 3D. Here are the real links laid over its keycaps, the same words
+// for screen readers, and the contact links. Without WebGL this markup becomes the page.
+export default function Home({ state, stage, onNavigate }) {
+  const keys = useRef({});
 
-export default function Home({ onNavigate, onResume }) {
-  const boardRef = useRef(null);
-  const chipRef = useRef(null);
-  const art = useTraces(boardRef, chipRef);
-  const [active, setActive] = useState(null);
+  useEffect(() => {
+    if (state !== "ready") return;
+    stage.onFrame((scene) => {
+      for (const key of KEYS) {
+        const el = keys.current[key];
+        if (!el) continue;
+        const { l, t, r, b } = scene.keyRect(key);
+        el.style.transform = `translate(${l}px, ${t}px)`;
+        el.style.width = `${r - l}px`;
+        el.style.height = `${b - t}px`;
+      }
+    });
+    return () => {
+      stage.onFrame(null);
+      stage.hover(null);
+    };
+  }, [state, stage]);
 
   return (
-    <div className="home">
-      <div className="board" ref={boardRef}>
-        <Traces art={art} active={active} />
-
-        <div className="board-inner">
-          <div className="hero">
-            <div className="hero-id">
-              <h1>
-                Abhiram <br />
-                Vadali
-              </h1>
-              <Oled />
-              <p className="status">
-                <span className="led" aria-hidden="true" />
-                Open to opportunities
-              </p>
-            </div>
-            <div className="mcu-seat" ref={chipRef}>
-              <Mcu />
-            </div>
-          </div>
-
-          <div className="bus-run" />
-
-          <nav className="parts" aria-label="Destinations">
-            {PARTS.map(({ key, label, refdes }) => {
-              const props = {
-                className: "part",
-                onPointerEnter: () => setActive(key),
-                onPointerLeave: () => setActive(null),
-                onFocus: () => setActive(key),
-                onBlur: () => setActive(null),
-              };
-              const inner = (
-                <>
-                  <span className="part-pads" aria-hidden="true">
-                    {PADS.map((n) => (
-                      <span key={n} className="pad" data-pad={key} />
-                    ))}
-                  </span>
-                  <span className="part-ref" aria-hidden="true">{refdes}</span>
-                  <span className="part-label">{label}</span>
-                  <Arrow />
-                </>
-              );
-              return key === "resume" ? (
-                <button key={key} type="button" onClick={onResume} {...props}>
-                  {inner}
-                </button>
-              ) : (
-                <Link key={key} href={pathFor(key)} onNavigate={() => onNavigate(key)} {...props}>
-                  {inner}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="board-foot">
-            <TestPoints />
-            <MaskPicker />
-          </div>
-        </div>
+    <div className={`home is-${state}`}>
+      <div className="home-words">
+        <p>{HOME.greeting}</p>
+        <h1>{HOME.name}</h1>
+        <ul>
+          {HOME.phrases.map((phrase) => (
+            <li key={phrase}>{phrase}</li>
+          ))}
+        </ul>
+        <p>{HOME.status}</p>
+        <section aria-label="Stats">
+          <h2>{HOME.statsTitle}</h2>
+          <dl>
+            {HOME.stats.map(({ value, label }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
 
-      <ul className="edge" aria-label="Contact">
+      <nav className="home-keys" aria-label="Destinations">
+        {KEYS.map((key) => (
+          <Link
+            key={key}
+            href={pathFor(key)}
+            className="home-key"
+            ref={(el) => {
+              keys.current[key] = el;
+            }}
+            onNavigate={() => onNavigate(key)}
+            onPointerEnter={() => stage.hover(key)}
+            onPointerLeave={() => stage.hover(null)}
+            onFocus={() => stage.hover(key)}
+            onBlur={() => stage.hover(null)}
+          >
+            <span>{HOME.labels[key]}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <ul className="socials">
         {SOCIALS.map(({ label, href, paths, extra }) => (
           <li key={label}>
             <a
-              className="finger-group"
+              className="social"
               href={href}
               {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             >
-              <span className="finger-label">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  {paths.map((d) => (
-                    <path key={d} d={d} />
-                  ))}
-                  {extra}
-                </svg>
-                {label}
-              </span>
-              <span className="fingers" aria-hidden="true">
-                {FINGERS.map((n) => (
-                  <span key={n} />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                {paths.map((d) => (
+                  <path key={d} d={d} />
                 ))}
-              </span>
+                {extra}
+              </svg>
+              <span>{label}</span>
             </a>
           </li>
         ))}

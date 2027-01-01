@@ -40,7 +40,7 @@ function Media({ name, mediaSrc, photo }) {
   return <img className="detail-file" src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />;
 }
 
-export default function ProjectDetail({ slug, onBack }) {
+export default function ProjectDetail({ slug, morph, onBack }) {
   const project = PROJECTS.find((p) => p.slug === slug);
 
   if (!project) {
@@ -89,7 +89,11 @@ export default function ProjectDetail({ slug, onBack }) {
             </div>
           </div>
 
-          {hasMedia && <Media name={name} mediaSrc={mediaSrc} photo={photo} />}
+          {hasMedia && (
+            <div className="detail-window" style={{ viewTransitionName: morph === slug ? "window" : undefined }}>
+              <Media name={name} mediaSrc={mediaSrc} photo={photo} />
+            </div>
+          )}
         </div>
       </div>
     </>

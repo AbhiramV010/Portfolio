@@ -41,63 +41,23 @@
   font-display: swap;
 }
 
-/* Solder mask colours; green is the default. `mask` is bare board, `copper` is copper seen through the mask,
-   `module` is a daughterboard, `silk-2` is secondary print. */
-:root,
-[data-mask="green"] {
-  --epoxy: #1a1b1d;
-  --oled-board: #173a78;
-  --mask: #0c4a33;
-  --copper: #1b6b4b;
-  --copper-lit: #2f9168;
-  --module: #08301f;
-  --silk-2: #b5d2c3;
-}
-
-[data-mask="purple"] {
-  --mask: #3a1f5c;
-  --copper: #56337f;
-  --copper-lit: #7a4fae;
-  --module: #24123b;
-  --silk-2: #cfbfe2;
-}
-
-[data-mask="blue"] {
-  --oled-board: #14171b;
-  --mask: #0d3b70;
-  --copper: #1c5896;
-  --copper-lit: #357dc4;
-  --module: #08264a;
-  --silk-2: #b6cde6;
-}
-
-[data-mask="black"] {
-  --mask: #1e2023;
-  --copper: #3a3e43;
-  --copper-lit: #5b6067;
-  --module: #101113;
-  --silk-2: #b9bcc0;
-  --epoxy: #0a0b0c;
-}
-
+/* Two materials: the green board, and the black epoxy every page is printed on. */
 :root {
-  --silk: #f4f6ef;
-  --gold: #e6c474;
-  --gold-hi: #f8e6b4;
-  --gold-lo: #b48d3e;
-  --ink: #17181a;
-  --tin: #c8ccd0;
-  --led: #7dff9b;
+  --desk: #dadddd;
+  --desk-ink: #1c2422;
+  --board: #17653f;
+  --epoxy: #2a2b2d;
+  --epoxy-edge: #1f2022;
+  --etch: #e2e3de;
+  --etch-2: #a9aba8;
+  --line: rgba(226, 227, 222, 0.24);
+  --gold: #ecc26a;
+  --orange: #ff7b45;
 
-  --font-silk: "Jura", "Barlow", sans-serif;
+  --font-mark: "Jura", "Barlow", sans-serif;
   --font-body: "Barlow", "Segoe UI", sans-serif;
-
-  --plate: linear-gradient(135deg, var(--gold-hi), var(--gold) 45%, var(--gold-lo));
-  --gutter: clamp(16px, 4vw, 40px);
-  --maxw: 1100px;
-  --nav-h: 66px;
-
-  color-scheme: dark;
+  --land: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --nav-h: 60px;
 }
 
 *,
@@ -107,14 +67,25 @@
 }
 
 html {
+  background: var(--desk);
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
-  background: var(--mask);
+}
+
+html:has(.on-chip) {
+  background: var(--board);
+  color-scheme: dark;
+}
+
+/* The strip kept free for the scrollbar follows the camera too. */
+html:has(.is-flying) {
+  background: var(--board);
+  transition: background-color 0.5s ease;
 }
 
 body {
   margin: 0;
-  background: var(--mask);
-  color: var(--silk);
+  color: var(--etch);
   font: 400 1.05rem/1.6 var(--font-body);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
@@ -123,6 +94,11 @@ body {
 
 h1, h2, h3, p, ul, ol, dl, dd {
   margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
 }
 
 button,
@@ -137,7 +113,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold-hi);
+  outline: 3px solid var(--gold);
   outline-offset: 3px;
 }
 
@@ -153,242 +129,303 @@ a {
   border: 0;
 }
 
-.site {
-  position: relative;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-}
+/* ---------- The 3D board sits behind everything ---------- */
 
-.site-main {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.site-main:focus {
-  outline: none;
-}
-
-.site-main.is-fading {
-  animation: page-fade 450ms ease both;
-}
-
-@keyframes page-fade {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.page {
-  position: relative;
-  flex: 1;
-  width: 100%;
-  max-width: var(--maxw);
-  margin: 0 auto;
-  padding: 0 var(--gutter) 80px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-
-/* ---------- Backdrop copper in the side margins ---------- */
-
-.backdrop {
+.stage {
   position: fixed;
-  inset: var(--nav-h) 0 0;
-  overflow: hidden;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.stage.is-ready {
+  opacity: 1;
+}
+
+main {
+  position: relative;
+  outline: none;
+  transition: opacity 0.18s ease;
+}
+
+.on-chip main {
+  min-height: 100vh;
+  overflow: clip;
+  background: var(--board);
+}
+
+.is-leaving main,
+.is-flying main {
+  opacity: 0;
   pointer-events: none;
 }
 
-.backdrop svg {
-  position: absolute;
-  top: 0;
-  width: 150px;
-  height: 100%;
+.is-landed main {
+  animation: arrive 0.3s ease both;
 }
 
-.backdrop-left { left: 0; }
-.backdrop-right { right: 0; transform: scaleX(-1); }
-
-.backdrop path {
-  fill: none;
-  stroke: var(--copper);
-  stroke-width: 4;
-  stroke-linejoin: round;
+@keyframes arrive {
+  from { opacity: 0; }
 }
 
-.backdrop circle,
-.via {
-  fill: var(--mask);
-  stroke: var(--gold);
-  stroke-width: 3;
-}
-
-@media (max-width: 1360px) {
-  .backdrop { display: none; }
-}
-
-/* ---------- Navigation: one net, a via per page ---------- */
+/* ---------- Navigation ---------- */
 
 .navbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--mask);
-  border-bottom: 2px solid var(--copper);
+  height: var(--nav-h);
+  margin-bottom: calc(var(--nav-h) * -1);
+  transition: opacity 0.2s ease;
+}
+
+.on-board .navbar {
+  color: var(--desk-ink);
+}
+
+/* The big chip already says it. */
+.on-board .brand {
+  visibility: hidden;
+}
+
+.on-chip .navbar {
+  background: var(--board);
+  box-shadow: 0 6px 14px rgba(0, 30, 16, 0.28);
+}
+
+.is-flying .navbar {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .navbar-inner {
-  max-width: var(--maxw);
-  min-height: var(--nav-h);
+  max-width: 1180px;
+  height: 100%;
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: 0 22px;
   display: flex;
   align-items: center;
-  gap: clamp(12px, 3vw, 32px);
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .brand {
-  font: 700 1.1rem/1 var(--font-silk);
+  font: 700 1.1rem/1 var(--font-mark);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.brand-short {
-  display: none;
-}
-
-.navbar nav {
-  flex: 1;
-  min-width: 0;
+.navbar ol {
   display: flex;
-  justify-content: flex-end;
+  gap: clamp(14px, 2.6vw, 34px);
 }
 
-.net {
+.nav-stop {
   position: relative;
-  width: 100%;
-  max-width: 480px;
-  padding: 0;
-  display: flex;
-  list-style: none;
+  padding: 10px 0;
+  display: block;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.net::before {
+.nav-stop::after {
   content: "";
   position: absolute;
-  left: 12.5%;
-  right: 12.5%;
-  top: 18px;
-  height: 4px;
-  background: var(--copper);
+  left: 0;
+  right: 0;
+  bottom: 7px;
+  height: 2.5px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.28s var(--land);
 }
 
-.net li {
-  flex: 1 1 0;
-  min-width: 0;
+.nav-stop:hover::after,
+.nav-stop[aria-current]::after {
+  scale: 1 1;
 }
 
-.net-stop {
-  width: 100%;
-  padding: 12px 2px 9px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  border: 0;
-  background: none;
-  color: var(--silk-2);
-  cursor: pointer;
-  font: 600 0.9rem/1.3 var(--font-silk);
-  text-decoration: none;
-  white-space: nowrap;
+.on-chip .nav-stop[aria-current]::after {
+  background: var(--gold);
 }
 
-.net-via {
+@media (max-width: 560px) {
+  .navbar-inner { justify-content: center; }
+  .brand { display: none; }
+  .navbar ol { gap: 22px; }
+}
+
+/* ---------- The chip a page is printed on ----------
+   Width and offset must match board/pageChip.js, and the lead sizes match the 3D chips,
+   so the camera's last frame and the page line up. */
+
+.slab {
+  --pitch: 11cqw;
+  --inset: 7cqw;
+  --reach: 16cqw;
   position: relative;
-  width: 16px;
-  height: 16px;
-  border: 4px solid var(--gold);
-  border-radius: 50%;
-  background: var(--ink);
-  transition: background 0.15s ease;
-}
-
-.net-stop:hover,
-.is-current .net-stop {
-  color: var(--silk);
-}
-
-.net-stop:hover .net-via {
-  border-color: var(--gold-hi);
-}
-
-/* The current page's via is filled with solder. */
-.is-current .net-via {
-  border: 0;
-  background: radial-gradient(circle at 36% 30%, #fff 12%, #dfe3e6 45%, #8f959b);
-  box-shadow: 0 0 0 3px var(--gold);
-}
-
-@media (max-width: 640px) {
-  .brand-full { display: none; }
-  .brand-short { display: inline; }
-  .net-stop { font-size: 0.78rem; }
-}
-
-/* ---------- Titles, buttons, print ---------- */
-
-.page-title {
-  position: relative;
-  width: 100%;
-  max-width: var(--maxw);
+  width: min(1180px, 100% - 160px);
   margin: 0 auto;
-  padding: clamp(36px, 6vw, 64px) var(--gutter) 28px;
+  padding: 96px 0 110px;
+  container-type: inline-size;
 }
+
+@media (max-width: 759px) {
+  .slab {
+    --pitch: 12.78cqw;
+    --inset: 6cqw;
+    --reach: 17.8cqw;
+    width: calc(100% - 44px);
+    padding: 84px 0 70px;
+  }
+}
+
+.slab-face {
+  position: relative;
+  min-height: calc(100vh - 190px);
+  padding: clamp(18px, 5cqw, 60px) clamp(16px, 5.4cqw, 66px) clamp(30px, 6cqw, 76px);
+  border: clamp(5px, 1.3cqw, 15px) solid var(--epoxy-edge);
+  border-radius: clamp(8px, 1.5cqw, 18px);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(115deg, #313234, var(--epoxy) 45%, #27282b) padding-box var(--epoxy);
+  box-shadow: 16px 26px 34px rgba(0, 20, 10, 0.42);
+}
+
+.slab-dot {
+  display: block;
+  width: clamp(18px, 2.6cqw, 30px);
+  aspect-ratio: 1;
+  margin-bottom: clamp(18px, 3cqw, 34px);
+  border-radius: 50%;
+  background: #232426;
+  box-shadow: inset 2px 3px 5px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Gull-wing leads: flat, bend, foot. Each tile is one lead and its shadow. */
+.leads {
+  position: absolute;
+  top: calc(96px + var(--inset));
+  bottom: calc(110px + var(--inset));
+  width: var(--reach);
+  background-size: 100% var(--pitch);
+  background-repeat: repeat-y;
+}
+
+@media (max-width: 759px) {
+  .leads {
+    top: calc(84px + var(--inset));
+    bottom: calc(70px + var(--inset));
+  }
+}
+
+.leads-left {
+  right: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='1' x2='0'%3E%3Cstop offset='.36' stop-color='%23dcdddc'/%3E%3Cstop offset='.4' stop-color='%23f6f6f4'/%3E%3Cstop offset='.43' stop-color='%237b7f81'/%3E%3Cstop offset='.5' stop-color='%237b7f81'/%3E%3Cstop offset='.53' stop-color='%23f6f6f4'/%3E%3Cstop offset='.57' stop-color='%23d2d4d3'/%3E%3C/linearGradient%3E%3Cfilter id='b' x='-.2' width='1.4' y='-.5' height='2'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Crect x='-20' y='44' width='200' height='50' fill='%2304281a' opacity='.55' filter='url(%23b)'/%3E%3Crect y='27.5' width='160' height='55' fill='url(%23a)'/%3E%3Crect y='27.5' width='160' height='2' fill='%23fff' opacity='.75'/%3E%3Crect y='77' width='160' height='5.5' fill='%234b4e50' opacity='.62'/%3E%3C/svg%3E");
+}
+
+.leads-right {
+  left: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 110' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='.36' stop-color='%23b3b6b8'/%3E%3Cstop offset='.4' stop-color='%23e6e7e8'/%3E%3Cstop offset='.43' stop-color='%235f6365'/%3E%3Cstop offset='.5' stop-color='%235f6365'/%3E%3Cstop offset='.53' stop-color='%23e6e7e8'/%3E%3Cstop offset='.57' stop-color='%23a8abad'/%3E%3C/linearGradient%3E%3Cfilter id='b' x='-.2' width='1.4' y='-.5' height='2'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3C/defs%3E%3Crect x='-20' y='44' width='200' height='50' fill='%2304281a' opacity='.55' filter='url(%23b)'/%3E%3Crect y='27.5' width='160' height='55' fill='url(%23a)'/%3E%3Crect y='27.5' width='160' height='2' fill='%23fff' opacity='.75'/%3E%3Crect y='77' width='160' height='5.5' fill='%234b4e50' opacity='.62'/%3E%3C/svg%3E");
+}
+
+/* A highlight that stays put on screen while the metal scrolls through it. */
+.leads::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.85) 30%, transparent 44%, rgba(20, 30, 26, 0.5) 92%) 0 var(--scroll, 0px) / 100% 100vh no-repeat;
+  mask: linear-gradient(transparent 25%, #000 25% 75%, transparent 75%) 0 0 / 100% var(--pitch) repeat-y;
+}
+
+/* ---------- Titles are laser-marked ---------- */
 
 .page-title h1 {
-  font: 700 clamp(2.2rem, 6vw, 4rem)/1.02 var(--font-silk);
-  letter-spacing: -0.01em;
+  position: relative;
+  width: fit-content;
+  font: 700 clamp(2.3rem, 8.4cqw, 5.4rem)/1 var(--font-mark);
+  letter-spacing: -0.02em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
+.etched {
+  display: block;
+  animation: etch 0.85s cubic-bezier(0.5, 0.1, 0.4, 1) 0.12s both;
+}
+
+@keyframes etch {
+  from { clip-path: inset(-15% 100% -25% 0); color: #fff; }
+  60% { color: #ffe3a8; }
+  to { clip-path: inset(-15% -4% -25% 0); color: var(--etch); }
+}
+
+.laser {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 9px 2px rgba(255, 205, 110, 0.9);
+  opacity: 0;
+  animation: laser 0.85s cubic-bezier(0.5, 0.1, 0.4, 1) 0.12s both;
+}
+
+@keyframes laser {
+  0% { left: 0; opacity: 1; }
+  92% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
 .page-title p {
-  margin-top: 10px;
+  margin-top: 14px;
   color: var(--gold);
   font-weight: 500;
 }
 
+.page {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ---------- Buttons, panels, tags ---------- */
+
 .back-btn,
 .action {
   width: fit-content;
-  padding: 8px 16px;
+  padding: 9px 17px 9px 14px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  border: 2px solid var(--silk-2);
-  border-radius: 3px;
+  border: 2px solid var(--etch);
+  border-radius: 4px;
   background: none;
-  color: var(--silk);
   cursor: pointer;
   font: 600 1rem/1.3 var(--font-body);
   text-decoration: none;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.action {
+  padding-inline: 17px 14px;
 }
 
 .back-btn:hover,
 .action:hover {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--ink);
+  background: var(--etch);
+  color: var(--epoxy);
 }
 
 .back-btn:active,
 .action:active {
-  transform: translateY(1px);
+  transform: translateY(2px);
 }
 
 .back-btn svg,
@@ -397,27 +434,24 @@ a {
   height: 1.05em;
 }
 
-/* A silkscreen outline with its name printed into the top edge. */
-.panel {
-  position: relative;
-  border: 2px solid var(--silk-2);
-  border-radius: 3px;
+.back-btn svg {
+  transition: translate 0.2s var(--land);
+}
+
+.back-btn:hover svg {
+  translate: -4px 0;
 }
 
 .panel-head {
-  position: absolute;
-  top: -0.72em;
-  left: 14px;
-  padding: 0 10px;
-  background: var(--mask);
-  font: 700 1.25rem/1.4 var(--font-silk);
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--etch);
+  font: 700 clamp(1.5rem, 3.2cqw, 2.1rem)/1.1 var(--font-mark);
 }
 
 .panel-body {
-  padding: clamp(26px, 3.4vw, 36px) clamp(18px, 3vw, 28px) clamp(20px, 3vw, 28px);
+  padding-top: 22px;
 }
 
-/* Tags are surface-mount parts: a dark body between two tinned ends. */
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -426,46 +460,32 @@ a {
 
 .tag {
   display: inline-block;
-  padding: 3px 9px;
-  border: solid var(--tin);
-  border-width: 0 5px;
-  border-radius: 2px;
-  background: var(--epoxy);
-  color: #eceeea;
-  font: 500 0.84rem/1.4 var(--font-body);
+  padding: 2px 10px 3px;
+  border: 1.5px solid var(--line);
+  border-radius: 3px;
+  font: 500 0.92rem/1.45 var(--font-body);
   white-space: nowrap;
 }
 
 .tag--hit {
   border-color: var(--gold);
-  color: var(--gold-hi);
+  color: var(--gold);
 }
 
-.pad {
-  display: block;
-  background: var(--plate);
-  border-radius: 1.5px;
-}
-
-.led {
-  flex: none;
-  width: 16px;
-  height: 10px;
-  border: solid var(--tin);
-  border-width: 0 3px;
-  border-radius: 1px;
-  background: var(--led);
-  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--led) 70%, transparent);
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
+/* A glass window let into the package, like the one over the die of an old EPROM. */
+.card-media,
+.detail-window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #0c0d0e;
+  box-shadow: 0 0 0 3px #1b1c1e, 0 1.5px 0 3px rgba(255, 255, 255, 0.16);
 }
 
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(22px);
+  transition: opacity 0.5s ease, transform 0.7s var(--land);
 }
 
 .reveal.is-visible {
@@ -473,52 +493,30 @@ a {
   transform: none;
 }
 
-/* ---------- Resume dialog ---------- */
+/* ---------- Opening a project: its window grows into the page ---------- */
 
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: clamp(12px, 3vw, 32px);
-  background: rgba(0, 0, 0, 0.72);
-  animation: fade-in 0.2s ease both;
+::view-transition-group(window) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--land);
 }
 
-.modal-card {
-  width: min(960px, 100%);
-  height: min(90vh, 1100px);
-  display: flex;
-  flex-direction: column;
-  background: var(--mask);
-  border: 2px solid var(--silk-2);
-  border-radius: 3px;
+::view-transition-old(window),
+::view-transition-new(window) {
+  height: 100%;
+  object-fit: cover;
 }
 
-.modal-head {
-  padding: 12px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  font: 700 1.25rem/1.2 var(--font-silk);
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
 }
 
-.modal-tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.modal-frame {
-  flex: 1;
-  width: 100%;
-  border: 0;
-  background: #fff;
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .laser { display: none; }
 }

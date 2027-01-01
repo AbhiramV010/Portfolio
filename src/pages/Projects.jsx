@@ -3,6 +3,8 @@ import PageTitle from "../components/PageTitle";
 import BackButton from "../components/BackButton";
 import { Arrow, GridIcon, ListIcon, Play, Search, Trophy } from "../components/icons";
 import Link from "../components/Link";
+import { useReveal } from "../hooks/useReveal";
+import { tilt } from "../hooks/tilt";
 import { pathFor } from "../routes";
 import { PROJECTS, YEARS } from "../data/projects";
 import "./Projects.css";
@@ -23,7 +25,7 @@ const SORTS = [
 ];
 
 const NUMBER = new Map(PROJECTS.map((p, i) => [p.slug, i + 1]));
-const refdes = (slug) => `U${NUMBER.get(slug)}`;
+const pad = (n) => String(n).padStart(2, "0");
 
 // Filters live outside the component so they survive a trip into a project and back.
 const memory = { query: "", year: ALL, kind: ALL, sort: "newest" };
@@ -74,19 +76,20 @@ function Tags({ stack, terms, max }) {
       {shown.map(({ tech, hit }) => (
         <span key={tech} className={`tag${hit ? " tag--hit" : ""}`}>{tech}</span>
       ))}
-      {extra > 0 && <span className="tags-more">+{extra}</span>}
+      {extra > 0 && <span className="tag tag--more">+{extra}</span>}
     </>
   );
 }
 
-function Card({ project, terms, onOpen }) {
+function Card({ project, index, terms, morph, onOpen }) {
   const { name, accolade, year, desc, place, thumb, mediaSrc, stack } = project;
   const [broken, setBroken] = useState(false);
+  const [ref, visible] = useReveal(morph);
 
   return (
-    <li className="card-item">
-      <Link href={pathFor("project", project.slug)} className="card" onNavigate={onOpen}>
-        <div className="card-media">
+    <li ref={ref} className={`card-item reveal${visible ? " is-visible" : ""}`} style={{ "--n": index % 3 }}>
+      <Link href={pathFor("project", project.slug)} className="card" onNavigate={onOpen} {...tilt}>
+        <div className="card-media" style={{ viewTransitionName: morph ? "window" : undefined }}>
           {thumb && !broken ? (
             <img src={thumb} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
           ) : (
@@ -94,6 +97,7 @@ function Card({ project, terms, onOpen }) {
               <span>{name}</span>
             </span>
           )}
+          <span className="card-no">{pad(NUMBER.get(project.slug))}</span>
           {place && (
             <span className="card-place">
               <Trophy title="Award" />
@@ -108,14 +112,14 @@ function Card({ project, terms, onOpen }) {
         </div>
 
         <div className="card-body">
-          <div className="card-head">
-            <h3 className="card-name">{name}</h3>
-            <span className="card-no">{refdes(project.slug)}</span>
-          </div>
           <p className="card-meta">
             {year}
             {accolade && <span> · {accolade}</span>}
           </p>
+          <div className="card-head">
+            <h3 className="card-name">{name}</h3>
+            <Arrow className="card-arrow" />
+          </div>
           <p className="card-desc">{desc}</p>
           <div className="card-tags">
             <Tags stack={stack} terms={terms} max={2} />
@@ -126,16 +130,20 @@ function Card({ project, terms, onOpen }) {
   );
 }
 
-function Stop({ project, terms, onOpen }) {
+function Stop({ project, index, first, last, terms, onOpen }) {
   const { name, accolade, podium, year, stack } = project;
 
   return (
-    <li className="stop">
+    <li
+      className={`stop${first ? " is-first" : ""}${last ? " is-last" : ""}`}
+      style={{ "--n": index }}
+    >
       <Link href={pathFor("project", project.slug)} className="stop-btn" onNavigate={onOpen}>
         <span className="stop-no">
-          {refdes(project.slug)}
+          {pad(NUMBER.get(project.slug))}
           {podium && <Trophy className="stop-trophy" title="Award" />}
         </span>
+        <span className="stop-marker" aria-hidden="true" />
         <span className="stop-name">{name}</span>
         <span className="stop-meta">{year}{accolade ? ` · ${accolade}` : ""}</span>
         <span className="stop-stack">
@@ -162,7 +170,7 @@ function Chip({ label, count, pressed, onClick }) {
   );
 }
 
-export default function Projects({ onBack, onOpenProject }) {
+export default function Projects({ morph, onBack, onOpenProject }) {
   const [query, setQuery] = useRemembered("query");
   const [year, setYear] = useRemembered("year");
   const [kind, setKind] = useRemembered("kind");
@@ -233,7 +241,10 @@ export default function Projects({ onBack, onOpenProject }) {
 
   return (
     <>
-      <PageTitle title="Projects" />
+      <PageTitle
+        title="Projects"
+        sub={`${PROJECTS.length} total projects`}
+      />
 
       <div className="page">
         <BackButton onBack={onBack} />
@@ -313,7 +324,7 @@ export default function Projects({ onBack, onOpenProject }) {
 
         <div className="results">
           <p aria-live="polite">
-            Showing {visible.length} of {PROJECTS.length}
+            Showing <b>{pad(visible.length)}</b> of {PROJECTS.length}
           </p>
           {filtered && visible.length > 0 && (
             <button type="button" className="results-clear" onClick={reset}>
@@ -342,26 +353,30 @@ export default function Projects({ onBack, onOpenProject }) {
                 )}
                 <ul className="cards">
                   {g.items.map((p) => (
-                    <Card key={p.slug} project={p} terms={terms} onOpen={open(p)} />
+                    <Card key={p.slug} project={p} index={visible.indexOf(p)} terms={terms} morph={morph === p.slug} onOpen={open(p)} />
                   ))}
                 </ul>
               </section>
             ))}
           </div>
         ) : (
-          <section className="bom">
-            <div className="bom-cols" aria-hidden="true">
-              <span>Ref</span>
+          <section className="board">
+            <div className="board-cols" aria-hidden="true">
+              <span>No.</span>
+              <span />
               <span>Project</span>
-              <span>Year and event</span>
+              <span>Year/Event</span>
               <span className="col-stack">Stack</span>
               <span />
             </div>
             <ol className="stops">
-              {visible.map((p) => (
+              {visible.map((p, i) => (
                 <Stop
                   key={p.slug}
                   project={p}
+                  index={i}
+                  first={i === 0}
+                  last={i === visible.length - 1}
                   terms={terms}
                   onOpen={open(p)}
                 />

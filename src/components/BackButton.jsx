@@ -4,7 +4,7 @@ export default function BackButton({ onBack }) {
   return (
     <button type="button" className="back-btn" onClick={onBack}>
       <Arrow dir="left" />
-      Back
+      BACK
     </button>
   );
 }

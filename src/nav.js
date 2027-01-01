@@ -5,8 +5,8 @@ export const NAV = [
   { key: "home", label: "Home" },
   { key: "projects", label: "Projects" },
   { key: "about", label: "About Me" },
-  { key: "resume", label: "Resume", modal: true },
+  { key: "resume", label: "Resume" },
 ];
 
-// `project` (detail) sits under the Projects entry.
-export const VIEW_NAV = { home: "home", projects: "projects", project: "projects", about: "about" };
+// The chip each view is printed on. `project` (detail) shares the Projects chip.
+export const CHIP = { home: "home", projects: "projects", project: "projects", about: "about", resume: "resume" };

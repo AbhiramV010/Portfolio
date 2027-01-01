@@ -261,7 +261,7 @@
     "name": "AutoVision",
     "flapLength": 10,
     "desc": "An automated 360° optical inspection rig built on macOS using an Arduino Uno to drive three servos and a stepper motor for cycling through top, side, and back-side views. Captured multi-angle frames are sent as a single payload to Gemini 2.5 Flash for automated circuit defect detection. Features a Streamlit interface with manual slider controls for precise motor and angle adjustments.",
-    "event": "HTV Hack Day 3rd Place",
+    "event": "HTV Hack Day 3RD PLACE",
     "year": 2026,
     "started": "2026-07-25",
     "mediaSrc": "https://www.youtube.com/embed/toAHYdpgcuI?si=aw7zStHxfNgl8Pxl",

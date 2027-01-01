@@ -70,7 +70,7 @@ function Education({ item }) {
         <span>{item.degree}</span>
         <span className="edu-small">{item.location}</span>
       </div>
-      {item.honor && <p className="edu-honor">{item.honor}</p>}
+      {item.honor && <p className="edu-honor">» {item.honor}</p>}
     </div>
   );
 }
@@ -113,7 +113,7 @@ function TimelineRow({ item, id, open, onToggle }) {
               aria-controls={id}
               onClick={onToggle}
             >
-              {open ? "Read less" : "Read more"}
+              {open ? "READ LESS -" : "READ MORE +"}
             </button>
             <div id={id} className={`tl-detail${open ? " is-open" : ""}`}>
               <p>{item.detail}</p>
@@ -146,7 +146,7 @@ export default function About({ onBack }) {
     <>
       <PageTitle title="About Me" />
 
-      <div className="page about-page">
+      <div className="page">
         <BackButton onBack={onBack} />
 
         <section className="about-intro">
