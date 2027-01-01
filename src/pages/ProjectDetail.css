@@ -1,26 +1,18 @@
 .detail {
   display: grid;
-  gap: 28px;
+  gap: 34px;
 }
 
 .detail-copy {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: clamp(18px, 3vw, 30px);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  gap: 26px;
 }
 
 .detail-desc {
-  color: var(--text-2);
-  font-size: 1.02rem;
-  line-height: 1.75;
-}
-
-/* Cap line length only beside media; without media the copy spans the full width. */
-.detail--media .detail-desc {
-  max-width: 62ch;
+  max-width: 68ch;
+  font-size: 1.12rem;
+  line-height: 1.65;
 }
 
 .detail-actions {
@@ -29,12 +21,22 @@
   gap: 12px;
 }
 
-.detail-media {
+.detail-window {
   align-self: start;
-  aspect-ratio: 16 / 9;
+}
+
+.detail-media,
+.detail-file {
+  display: block;
   width: 100%;
-  border: 1px solid var(--border);
-  background: #000;
+}
+
+.detail-media {
+  aspect-ratio: 16 / 9;
+}
+
+.detail-file {
+  height: auto;
 }
 
 .detail-media iframe {
@@ -44,19 +46,9 @@
   border: 0;
 }
 
-/* Photos and clips from public/media keep their own shape. */
-.detail-file {
-  display: block;
-  align-self: start;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--border);
-  background: #000;
-}
-
-@media (min-width: 960px) {
+@container (min-width: 860px) {
   .detail--media {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 48px;
   }
 }

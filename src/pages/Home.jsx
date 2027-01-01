@@ -1,66 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import Fascia from "../components/Fascia";
-import Train from "../components/Train";
+import { useEffect, useRef } from "react";
 import Link from "../components/Link";
-import StatsSign from "../components/StatsSign";
-import SystemMap from "../components/SystemMap";
-import { Arrow } from "../components/icons";
+import { KEYS } from "../board/layout";
+import { HOME } from "../content";
 import { pathFor } from "../routes";
 import "./Home.css";
-
-const ROLES = ["High School Junior", "embedded systems", "software developer", "aspiring engineer"];
-
-const getGreeting = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning!";
-  if (hour < 17) return "Good afternoon!";
-  return "Good evening!";
-};
-
-function useInterval(fn, ms) {
-  const saved = useRef(fn);
-  useEffect(() => {
-    saved.current = fn;
-  });
-  useEffect(() => {
-    const id = setInterval(() => saved.current(), ms);
-    return () => clearInterval(id);
-  }, [ms]);
-}
-
-// 9x7 dot grid for the door-direction arrow.
-const ARROW = [
-  ".....#...",
-  ".....##..",
-  "########.",
-  "#########",
-  "########.",
-  ".....##..",
-  ".....#...",
-];
-
-function DotArrow() {
-  return (
-    <svg className="role-arrow" viewBox="0 0 9 7" aria-hidden="true">
-      {ARROW.flatMap((row, y) =>
-        [...row].map((c, x) => c === "#" && <circle key={`${x}-${y}`} cx={x + 0.5} cy={y + 0.5} r="0.42" />)
-      )}
-    </svg>
-  );
-}
-
-function Role() {
-  const [i, setI] = useState(0);
-  useInterval(() => setI((n) => (n + 1) % ROLES.length), 7000);
-  return (
-    <div className="role-screen">
-      <DotArrow />
-      <p className="role-text" key={i}>
-        {ROLES[i]}
-      </p>
-    </div>
-  );
-}
 
 const SOCIALS = [
   {
@@ -95,72 +38,100 @@ const SOCIALS = [
   },
 ];
 
-const WAYS = [
-  { key: "projects", label: "Projects", line: 2 },
-  { key: "about", label: "About Me", line: 5 },
-];
+// The board itself is drawn in 3D. Here are the real links laid over its keycaps, the same words
+// for screen readers, and the contact links. Without WebGL this markup becomes the page.
+export default function Home({ state, stage, onNavigate }) {
+  const keys = useRef({});
 
-export default function Home({ onNavigate, onResume }) {
+  useEffect(() => {
+    if (state !== "ready") return;
+    stage.onFrame((scene) => {
+      for (const key of KEYS) {
+        const el = keys.current[key];
+        if (!el) continue;
+        const { l, t, r, b } = scene.keyRect(key);
+        el.style.transform = `translate(${l}px, ${t}px)`;
+        el.style.width = `${r - l}px`;
+        el.style.height = `${b - t}px`;
+      }
+    });
+    return () => {
+      stage.onFrame(null);
+      stage.hover(null);
+    };
+  }, [state, stage]);
+
   return (
-    <>
-      <SystemMap />
-      <Fascia hero line={1} eyebrow={getGreeting()} title="Abhiram Vadali">
-        <Role />
-      </Fascia>
-
-      <div className="page home-page">
-        <nav className="ways" aria-label="Destinations">
-          {WAYS.map(({ key, label, line }) => (
-            <Link key={key} href={pathFor(key)} className={`way line-${line}`} onNavigate={() => onNavigate(key)}>
-              <span className="way-label">{label}</span>
-              <Arrow />
-            </Link>
+    <div className={`home is-${state}`}>
+      <div className="home-words">
+        <p>{HOME.greeting}</p>
+        <h1>{HOME.name}</h1>
+        <ul>
+          {HOME.phrases.map((phrase) => (
+            <li key={phrase}>{phrase}</li>
           ))}
-          <button type="button" className="way line-3" onClick={onResume}>
-            <span className="way-label">Resume</span>
-            <Arrow />
-          </button>
-        </nav>
-
-        <div className="home-foot">
-          <ul className="socials">
-            {SOCIALS.map(({ label, href, paths, extra }) => (
-              <li key={label}>
-                <a
-                  className="social"
-                  href={href}
-                  {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    {paths.map((d) => (
-                      <path key={d} d={d} />
-                    ))}
-                    {extra}
-                  </svg>
-                  <span>{label}</span>
-                </a>
-              </li>
+        </ul>
+        <p>{HOME.status}</p>
+        <section aria-label="Stats">
+          <h2>{HOME.statsTitle}</h2>
+          <dl>
+            {HOME.stats.map(({ value, label }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
             ))}
-          </ul>
-
-          <div className="status">
-            <span>OPEN TO OPPORTUNITIES</span>
-          </div>
-        </div>
+          </dl>
+        </section>
       </div>
 
-      <div className="depot">
-        <StatsSign />
-        <Train />
-      </div>
-    </>
+      <nav className="home-keys" aria-label="Destinations">
+        {KEYS.map((key) => (
+          <Link
+            key={key}
+            href={pathFor(key)}
+            className="home-key"
+            ref={(el) => {
+              keys.current[key] = el;
+            }}
+            onNavigate={() => onNavigate(key)}
+            onPointerEnter={() => stage.hover(key)}
+            onPointerLeave={() => stage.hover(null)}
+            onFocus={() => stage.hover(key)}
+            onBlur={() => stage.hover(null)}
+          >
+            <span>{HOME.labels[key]}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <ul className="socials">
+        {SOCIALS.map(({ label, href, paths, extra }) => (
+          <li key={label}>
+            <a
+              className="social"
+              href={href}
+              {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                {paths.map((d) => (
+                  <path key={d} d={d} />
+                ))}
+                {extra}
+              </svg>
+              <span>{label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

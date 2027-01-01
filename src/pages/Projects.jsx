@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import Fascia from "../components/Fascia";
+import PageTitle from "../components/PageTitle";
 import BackButton from "../components/BackButton";
 import { Arrow, GridIcon, ListIcon, Play, Search, Trophy } from "../components/icons";
 import Link from "../components/Link";
+import { useReveal } from "../hooks/useReveal";
+import { tilt } from "../hooks/tilt";
 import { pathFor } from "../routes";
 import { PROJECTS, YEARS } from "../data/projects";
 import "./Projects.css";
@@ -72,21 +74,22 @@ function Tags({ stack, terms, max }) {
   return (
     <>
       {shown.map(({ tech, hit }) => (
-        <span key={tech} className={`tag${hit ? " tag--live" : ""}`}>{tech}</span>
+        <span key={tech} className={`tag${hit ? " tag--hit" : ""}`}>{tech}</span>
       ))}
       {extra > 0 && <span className="tag tag--more">+{extra}</span>}
     </>
   );
 }
 
-function Card({ project, index, terms, onOpen }) {
+function Card({ project, index, terms, morph, onOpen }) {
   const { name, accolade, year, desc, place, thumb, mediaSrc, stack } = project;
   const [broken, setBroken] = useState(false);
+  const [ref, visible] = useReveal(morph);
 
   return (
-    <li className="card-item" style={{ "--n": index }}>
-      <Link href={pathFor("project", project.slug)} className="card" onNavigate={onOpen}>
-        <div className="card-media">
+    <li ref={ref} className={`card-item reveal${visible ? " is-visible" : ""}`} style={{ "--n": index % 3 }}>
+      <Link href={pathFor("project", project.slug)} className="card" onNavigate={onOpen} {...tilt}>
+        <div className="card-media" style={{ viewTransitionName: morph ? "window" : undefined }}>
           {thumb && !broken ? (
             <img src={thumb} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
           ) : (
@@ -167,7 +170,7 @@ function Chip({ label, count, pressed, onClick }) {
   );
 }
 
-export default function Projects({ onBack, onOpenProject }) {
+export default function Projects({ morph, onBack, onOpenProject }) {
   const [query, setQuery] = useRemembered("query");
   const [year, setYear] = useRemembered("year");
   const [kind, setKind] = useRemembered("kind");
@@ -238,8 +241,7 @@ export default function Projects({ onBack, onOpenProject }) {
 
   return (
     <>
-      <Fascia
-        line={2}
+      <PageTitle
         title="Projects"
         sub={`${PROJECTS.length} total projects`}
       />
@@ -332,7 +334,7 @@ export default function Projects({ onBack, onOpenProject }) {
         </div>
 
         {visible.length === 0 ? (
-          <div className="empty panel">
+          <div className="empty">
             <p>No projects match{terms.length ? ` "${query.trim()}"` : " those filters"}.</p>
             <button type="button" className="action" onClick={reset}>Clear filters</button>
           </div>
@@ -351,14 +353,14 @@ export default function Projects({ onBack, onOpenProject }) {
                 )}
                 <ul className="cards">
                   {g.items.map((p) => (
-                    <Card key={p.slug} project={p} index={visible.indexOf(p)} terms={terms} onOpen={open(p)} />
+                    <Card key={p.slug} project={p} index={visible.indexOf(p)} terms={terms} morph={morph === p.slug} onOpen={open(p)} />
                   ))}
                 </ul>
               </section>
             ))}
           </div>
         ) : (
-          <section className="panel board">
+          <section className="board">
             <div className="board-cols" aria-hidden="true">
               <span>No.</span>
               <span />

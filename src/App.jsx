@@ -1,152 +1,142 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Home from "./pages/Home";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import About from "./pages/About";
-import RouteBar from "./components/RouteBar";
-import Arrival from "./components/Arrival";
-import ResumeModal from "./components/ResumeModal";
-import { PROJECTS } from "./data/projects";
-import { ROUTE, VIEW_LINE, VIEW_STOP } from "./lines";
+import Resume from "./pages/Resume";
+import NavBar from "./components/NavBar";
+import Slab from "./components/Slab";
+import { useStage } from "./hooks/useStage";
+import { CHIP } from "./nav";
 import { metaFor, parsePath, pathFor } from "./routes";
 import { playClick } from "./sound";
 
-const SWAP_MS = 225;
-const END_MS = 450;
-
-const arrivalLabel = (view, slug) =>
-  view === "project"
-    ? PROJECTS.find((p) => p.slug === slug)?.name
-    : ROUTE.find((stop) => stop.key === VIEW_STOP[view])?.label;
+const FADE_MS = 180;
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+const same = (a, b) => a.view === b.view && a.slug === b.slug;
 
 export default function App() {
   const [initial] = useState(() => parsePath(window.location.pathname));
-  const [displayView, setDisplayView] = useState(initial.view);
-  const [selectedProjectSlug, setSelectedProjectSlug] = useState(initial.slug);
-  const [transitioning, setTransitioning] = useState(false);
-  const [sweepLine, setSweepLine] = useState(1);
-  const [arrival, setArrival] = useState(null);
-  const [resumeOpen, setResumeOpen] = useState(false);
-  const pendingView = useRef(initial.view);
-  const pendingProjectSlug = useRef(initial.slug);
+  const [place, setPlace] = useState(initial);
+  const [phase, setPhase] = useState("still"); // still | leaving | flying | landed
+  const [morph, setMorph] = useState(null); // project whose card turns into its page
+  const { canvasRef, state, stage } = useStage(CHIP[initial.view]);
+  const now = useRef(initial);
+  const busy = useRef(null);
   const mainRef = useRef(null);
-  const focusedKey = useRef(`${initial.view}:${initial.slug}`);
   const shown = useRef(initial);
   const listScroll = useRef(0);
 
-  // Call before swapping views: remembers how far down the projects list was.
-  const leave = () => {
-    if (shown.current.view === "projects") listScroll.current = window.scrollY;
-  };
-
-  const show = (view, slug) => {
-    leave();
-    setDisplayView(view);
-    setSelectedProjectSlug(slug);
-    setArrival({ id: Date.now(), label: arrivalLabel(view, slug) });
-    window.history.pushState(null, "", pathFor(view, slug));
-  };
-
-  const navigate = (target, projectSlug = null) => {
-    if (transitioning || (target === displayView && projectSlug === selectedProjectSlug)) return;
-    playClick();
-
-    // Projects <-> detail stay on the same line, so no fade.
-    if (target === "project" || (target === "projects" && displayView === "project")) {
-      show(target, projectSlug);
+  // Projects <-> detail stay on the same chip: the card's picture grows into the page.
+  const swap = useCallback((to) => {
+    const slug = to.slug ?? now.current.slug;
+    if (now.current.view === "projects") listScroll.current = window.scrollY;
+    now.current = to;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || still) {
+      setPlace(to);
       return;
     }
+    flushSync(() => setMorph(slug));
+    const transition = document.startViewTransition(() => flushSync(() => setPlace(to)));
+    transition.finished.finally(() => setMorph(null));
+  }, []);
 
-    pendingView.current = target;
-    pendingProjectSlug.current = projectSlug;
-    setSweepLine(VIEW_LINE[target]);
-    setTransitioning(true);
+  // Everything else flies: fade the page off its chip, follow the trace, land on the next one.
+  const fly = useCallback(
+    async (to) => {
+      if (now.current.view === "projects") listScroll.current = window.scrollY;
+      now.current = to;
+      const trip = {};
+      busy.current = trip;
+      stage.wake();
+      setPhase("leaving");
+      if (shown.current.view !== "home") await pause(FADE_MS);
+      if (stage.canFly()) setPhase("flying");
+      await stage.go(CHIP[to.view]);
+      if (busy.current !== trip) return;
+      setPlace(to);
+      setPhase("landed");
+      await pause(500);
+      if (busy.current !== trip) return;
+      busy.current = null;
+      setPhase("still");
+      stage.rest();
+    },
+    [stage]
+  );
+
+  const travel = useCallback(
+    (to) => (CHIP[to.view] === CHIP[now.current.view] ? swap(to) : fly(to)),
+    [swap, fly]
+  );
+
+  const navigate = (view, slug = null) => {
+    const to = { view, slug };
+    if (same(to, now.current)) return;
+    playClick();
+    window.history.pushState(null, "", pathFor(view, slug));
+    travel(to);
   };
-
-  useEffect(() => {
-    if (!transitioning) return;
-    const swap = setTimeout(() => {
-      leave();
-      setDisplayView(pendingView.current);
-      setSelectedProjectSlug(pendingProjectSlug.current);
-      setArrival({ id: Date.now(), label: arrivalLabel(pendingView.current, pendingProjectSlug.current) });
-      window.history.pushState(null, "", pathFor(pendingView.current, pendingProjectSlug.current));
-    }, SWAP_MS);
-    const end = setTimeout(() => setTransitioning(false), END_MS);
-    return () => {
-      clearTimeout(swap);
-      clearTimeout(end);
-    };
-  }, [transitioning]);
 
   // Canonicalise the URL we landed on (trailing slash, unknown project slug).
   useEffect(() => {
     window.history.replaceState(null, "", pathFor(initial.view, initial.slug));
   }, [initial]);
 
-  // Browser back/forward: swap the view straight away.
   useEffect(() => {
     const onPop = () => {
-      const { view, slug } = parsePath(window.location.pathname);
-      leave();
-      setDisplayView(view);
-      setSelectedProjectSlug(slug);
-      setArrival({ id: Date.now(), label: arrivalLabel(view, slug) });
+      const to = parsePath(window.location.pathname);
+      if (!same(to, now.current)) travel(to);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [travel]);
+
+  // Any click or key cuts a flight short.
+  useEffect(() => {
+    if (phase !== "flying") return;
+    const skip = () => stage.skip();
+    window.addEventListener("pointerdown", skip);
+    window.addEventListener("keydown", skip);
+    return () => {
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("keydown", skip);
+    };
+  }, [phase, stage]);
 
   // New page starts at the top, except back on the projects list from a project: that
-  // returns to where the list was left. Runs after render so the list is tall enough.
+  // returns to where the list was left. Then focus moves so screen readers announce it.
   useLayoutEffect(() => {
     const from = shown.current;
-    if (from.view === displayView && from.slug === selectedProjectSlug) return;
-    shown.current = { view: displayView, slug: selectedProjectSlug };
-    window.scrollTo(0, from.view === "project" && displayView === "projects" ? listScroll.current : 0);
-  }, [displayView, selectedProjectSlug]);
-
-  useEffect(() => {
-    document.title = metaFor(displayView, selectedProjectSlug).title;
-  }, [displayView, selectedProjectSlug]);
-
-  // Move keyboard focus to the new page so screen readers announce it.
-  useEffect(() => {
-    const key = `${displayView}:${selectedProjectSlug}`;
-    if (focusedKey.current === key) return;
-    focusedKey.current = key;
+    document.title = metaFor(place.view, place.slug).title;
+    if (same(from, place)) return;
+    shown.current = place;
+    window.scrollTo(0, from.view === "project" && place.view === "projects" ? listScroll.current : 0);
     mainRef.current?.focus({ preventScroll: true });
-  }, [displayView, selectedProjectSlug]);
-
-  const openResume = () => {
-    playClick();
-    setResumeOpen(true);
-  };
+  }, [place]);
 
   let page;
-  if (displayView === "projects") {
-    page = <Projects onBack={() => navigate("home")} onOpenProject={(slug) => navigate("project", slug)} />;
-  } else if (displayView === "project") {
-    page = <ProjectDetail slug={selectedProjectSlug} onBack={() => navigate("projects")} />;
-  } else if (displayView === "about") {
+  if (place.view === "projects") {
+    page = (
+      <Projects morph={morph} onBack={() => navigate("home")} onOpenProject={(slug) => navigate("project", slug)} />
+    );
+  } else if (place.view === "project") {
+    page = <ProjectDetail slug={place.slug} morph={morph} onBack={() => navigate("projects")} />;
+  } else if (place.view === "about") {
     page = <About onBack={() => navigate("home")} />;
-  } else {
-    page = <Home onNavigate={navigate} onResume={openResume} />;
+  } else if (place.view === "resume") {
+    page = <Resume onBack={() => navigate("home")} />;
   }
 
-  const line = VIEW_LINE[displayView];
-
   return (
-    <>
-      <div className={`station line-${line}`}>
-        <RouteBar current={VIEW_STOP[displayView]} line={line} onNavigate={navigate} onResume={openResume} />
-        <main className={`station-main${transitioning ? " is-fading" : ""}`} ref={mainRef} tabIndex={-1}>
-          {page}
-        </main>
-      </div>
-      {transitioning && <div className={`sweep line-${sweepLine}`} aria-hidden="true" />}
-      {arrival && <Arrival key={arrival.id} label={arrival.label} />}
-      {resumeOpen && <ResumeModal onClose={() => setResumeOpen(false)} />}
-    </>
+    <div className={`site is-${phase} ${page ? "on-chip" : "on-board"}`}>
+      <canvas ref={canvasRef} className={`stage is-${state}`} aria-hidden="true" />
+      <NavBar current={CHIP[place.view]} onNavigate={navigate} />
+      <main ref={mainRef} tabIndex={-1}>
+        {page ? <Slab>{page}</Slab> : <Home state={state} stage={stage} onNavigate={navigate} />}
+      </main>
+    </div>
   );
 }

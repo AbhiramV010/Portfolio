@@ -1,4 +1,4 @@
-import Fascia from "../components/Fascia";
+import PageTitle from "../components/PageTitle";
 import BackButton from "../components/BackButton";
 import { Arrow } from "../components/icons";
 import { PROJECTS } from "../data/projects";
@@ -40,7 +40,7 @@ function Media({ name, mediaSrc, photo }) {
   return <img className="detail-file" src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />;
 }
 
-export default function ProjectDetail({ slug, onBack }) {
+export default function ProjectDetail({ slug, morph, onBack }) {
   const project = PROJECTS.find((p) => p.slug === slug);
 
   if (!project) {
@@ -56,7 +56,7 @@ export default function ProjectDetail({ slug, onBack }) {
 
   return (
     <>
-      <Fascia line={2} title={name} sub={`${year}${accolade ? ` · ${accolade}` : ""}`} />
+      <PageTitle title={name} sub={`${year}${accolade ? ` · ${accolade}` : ""}`} />
 
       <div className="page">
         <BackButton onBack={onBack} />
@@ -89,7 +89,11 @@ export default function ProjectDetail({ slug, onBack }) {
             </div>
           </div>
 
-          {hasMedia && <Media name={name} mediaSrc={mediaSrc} photo={photo} />}
+          {hasMedia && (
+            <div className="detail-window" style={{ viewTransitionName: morph === slug ? "window" : undefined }}>
+              <Media name={name} mediaSrc={mediaSrc} photo={photo} />
+            </div>
+          )}
         </div>
       </div>
     </>

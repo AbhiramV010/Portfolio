@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-export function useReveal() {
+export function useReveal(shown = false) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(shown);
 
   useEffect(() => {
     const el = ref.current;
